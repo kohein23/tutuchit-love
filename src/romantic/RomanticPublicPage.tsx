@@ -383,7 +383,7 @@ export function RomanticPublicPage() {
                     My Favorite Person ❤️
                   </p>
                   <p className="text-[11px] text-stone-400 font-medium mt-0.5">
-                    Tutuchit Romancetic Edition
+                    Tutuchit Romantic Edition
                   </p>
                 </div>
               </div>

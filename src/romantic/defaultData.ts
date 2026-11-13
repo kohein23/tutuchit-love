@@ -174,7 +174,7 @@ export const ROMANTIC_DOODLE_OPTIONS: { value: PolaroidDoodle; label: string }[]
 const BASE_DEFAULT_SITE: MiniSite = {
   id: 'default',
   slug: 'default',
-  clientName: 'Tutuchit Romancetic Demo',
+  clientName: 'Tutuchit Romantic Demo',
   clientPhone: '',
   priceNote: '',
   settings: {
@@ -199,7 +199,7 @@ const BASE_DEFAULT_SITE: MiniSite = {
     photoTitle: 'Forever with you, မောင် (My Dearest Love) ♥',
     dateLabel: '2023-10-03',
     locationLabel: 'In Your Warm Hugs 💖',
-    loveNote: 'Tutuchit Romancetic Edition · Keep this close to your heart 💕',
+    loveNote: 'Tutuchit Romantic Edition · Keep this close to your heart 💕',
     footerSignature: 'Ko Ko ♥ Bby'
   },
   memories: [

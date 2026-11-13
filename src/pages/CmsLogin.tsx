@@ -5,7 +5,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Heart, Lock, Mail, Eye, EyeOff, ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
 
 export default function CmsLogin() {
-  const [email, setEmail] = useState('admin@fast.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +30,7 @@ export default function CmsLogin() {
     setLoading(true);
     try {
       if (email.trim() !== 'admin@fast.com') {
-        throw new Error('ဤအီးမေးလ်ဖြင့် Admin အဖြစ် ဝင်ရောက်ခွင့်မရှိပါ (admin@fast.com သာ အသုံးပြုနိုင်ပါသည်)');
+        throw new Error('ဤအီးမေးလ်ဖြင့် Admin အဖြစ် ဝင်ရောက်ခွင့်မရှိပါ');
       }
       await signInWithEmailAndPassword(auth, email.trim(), password);
       navigate('/cms');
@@ -103,7 +103,7 @@ export default function CmsLogin() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="block w-full pl-10 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#881337]/30 focus:border-[#881337] transition-all"
-                  placeholder="admin@fast.com"
+                  placeholder="Enter admin email"
                   required 
                 />
               </div>

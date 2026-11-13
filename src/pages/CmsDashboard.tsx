@@ -240,7 +240,7 @@ function SiteList() {
               {cmsMode === 'kyuu'
                 ? 'Kyuu (ချော့တဲ့) Website စာရင်း'
                 : cmsMode === 'romantic'
-                ? 'Tutuchit Romancetic စာရင်း'
+                ? 'Tutuchit Romantic စာရင်း'
                 : 'စုံတွဲများစာရင်း (Couple Projects)'}
             </span>
           </h1>
@@ -262,7 +262,7 @@ function SiteList() {
             {cmsMode === 'kyuu'
               ? '+ Kyuu Website အသစ် ဖန်တီးမည်'
               : cmsMode === 'romantic'
-              ? '+ Romancetic အသစ် ဖန်တီးမည်'
+              ? '+ Romantic အသစ် ဖန်တီးမည်'
               : '+ စုံတွဲအသစ် ဖန်တီးမည်'}
           </span>
         </button>
@@ -302,7 +302,7 @@ function SiteList() {
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
             }`}
           >
-            💝 Romancetic ({romanticSites.length})
+            💝 Romantic ({romanticSites.length})
           </button>
         </div>
       </div>
@@ -493,18 +493,18 @@ function SiteList() {
         </div>
       ) : cmsMode === 'romantic' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Romancetic Demo Card */}
+          {/* Romantic Demo Card */}
           {!romanticSites.some(rs => rs.id === 'default' || rs.slug === 'default') && (
             <div className="bg-gradient-to-br from-rose-50/80 to-red-50/40 rounded-3xl p-6 border-2 border-dashed border-rose-300 flex flex-col justify-between space-y-4 hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold bg-[#780614] text-white px-3 py-1 rounded-full">
-                    Romancetic Demo
+                    Romantic Demo
                   </span>
                   <span className="text-xs text-rose-800 font-medium font-mono">{baseHost}/romantic/default</span>
                 </div>
                 <h3 className="text-lg font-bold text-gray-900">
-                  မူလ စံပြ Romancetic ဝက်ဘ်ဆိုက်
+                  မူလ စံပြ Romantic ဝက်ဘ်ဆိုက်
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">
                   Passcode Lock (1500) · 3D Gift Box · Memory Lane · Polaroid JPEG Download
@@ -842,7 +842,7 @@ function SiteList() {
         </div>
       )}
 
-      {/* Edit / Create Romancetic Modal */}
+      {/* Edit / Create Romantic Modal */}
       {isRomanticModalOpen && (
         <RomanticCmsModal
           isOpen={isRomanticModalOpen}
@@ -856,11 +856,11 @@ function SiteList() {
         />
       )}
 
-      {/* Delete Romancetic Confirmation Modal */}
+      {/* Delete Romantic Confirmation Modal */}
       {romanticToDelete && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-xl border border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900">Romancetic ပရောဂျက် ဖျက်ရန် သေချာပါသလား?</h3>
+            <h3 className="text-lg font-bold text-gray-900">Romantic ပရောဂျက် ဖျက်ရန် သေချာပါသလား?</h3>
             <p className="text-sm text-gray-600">
               <span className="font-semibold text-rose-800">
                 "{romanticToDelete.clientName || romanticToDelete.id}"

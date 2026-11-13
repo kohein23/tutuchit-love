@@ -1,4 +1,4 @@
-// Pure Web Audio API SoundController for Tutuchit Romancetic (no MP3 assets needed)
+// Pure Web Audio API SoundController for Tutuchit Romantic (no MP3 assets needed)
 
 class SoundController {
   private ctx: AudioContext | null = null;

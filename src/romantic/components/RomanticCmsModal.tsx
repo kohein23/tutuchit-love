@@ -116,7 +116,7 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
       });
       onClose();
     } catch (err: any) {
-      console.error('Save Romancetic error:', err);
+      console.error('Save Romantic error:', err);
       setError(err?.message || 'သိမ်းဆည်းရာတွင် အဆင်မပြေဖြစ်သွားပါသည်');
     } finally {
       setSaving(false);
@@ -171,7 +171,7 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-gray-900">
-              {isNew ? '💝 Romancetic Website အသစ် ဖန်တီးမည်' : '💝 Romancetic Website ပြင်ဆင်မည်'}
+              {isNew ? '💝 Romantic Website အသစ် ဖန်တီးမည်' : '💝 Romantic Website ပြင်ဆင်မည်'}
             </h2>
             <p className="text-xs text-rose-700 mt-0.5 font-mono">
               /romantic/{normalizeRomanticSiteId(form.slug || form.id || 'slug')}

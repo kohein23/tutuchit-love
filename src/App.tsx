@@ -138,7 +138,7 @@ export default function App() {
         <Route path="/kyuu" element={<KyuuPublicPage />} />
         <Route path="/kyuu/:siteId" element={<KyuuPublicPage />} />
 
-        {/* Tutuchit Romancetic Couple Keepsake Routes */}
+        {/* Tutuchit Romantic Couple Keepsake Routes */}
         <Route path="/romantic" element={<RomanticPublicPage />} />
         <Route path="/romantic/:siteId" element={<RomanticPublicPage />} />
 

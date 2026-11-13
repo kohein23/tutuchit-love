@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@keyframes floatHeartSmooth {
+  0% {
+    transform: translate3d(0, 105vh, 0) scale(var(--heart-scale, 1)) rotate(var(--heart-rot, 0deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--heart-opacity, 0.65);
+  }
+  85% {
+    opacity: var(--heart-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(var(--heart-sway, 25px), -15vh, 0) scale(calc(var(--heart-scale, 1) * 1.15)) rotate(calc(var(--heart-rot, 0deg) + 20deg));
+    opacity: 0;
+  }
+}
+
+@keyframes gentlePulseGlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(25px, -20px, 0) scale(1.12);
+    opacity: 0.45;
+  }
+}
+
+.animate-heart-float {
+  animation: floatHeartSmooth var(--heart-duration, 12s) cubic-bezier(0.35, 0, 0.65, 1) infinite;
+  animation-delay: var(--heart-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-bg-glow-1 {
+  animation: gentlePulseGlow 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-bg-glow-2 {
+  animation: gentlePulseGlow 18s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+/* Kyuu Apology & Comforting Theme Typography & Motion */
+.font-serif-title {
+  font-family: 'Playfair Display', 'Noto Sans Myanmar', 'Padauk', Georgia, serif;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', 'Noto Sans Myanmar', 'Padauk', cursive, sans-serif;
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2deg);
+  }
+}
+
+@keyframes heartBeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.22);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.16);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cuteJelly {
+  0%, 100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(0.92, 1.08);
+  }
+  50% {
+    transform: scale(1.08, 0.92);
+  }
+  75% {
+    transform: scale(0.97, 1.03);
+  }
+}
+
+@keyframes loadingSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-heart-beat {
+  animation: heartBeat 1.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cute-jelly {
+  animation: cuteJelly 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.animate-loading-slide {
+  animation: loadingSlide 1.4s ease-in-out infinite;
+}
+
+.kyuu-washi-tape {
+  background-color: rgba(255, 107, 139, 0.9);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.22) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.kyuu-lined-paper {
+  background-color: #fffcf7;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    #f2dfcc 31px,
+    #f2dfcc 32px
+  );
+  line-height: 32px;
+}
+

@@ -19,6 +19,7 @@ import { MusicPlayer } from './components/MusicPlayer';
 import CmsLogin from './pages/CmsLogin';
 import CmsDashboard from './pages/CmsDashboard';
 import { KyuuPublicPage } from './kyuu/KyuuPublicPage';
+import { RomanticPublicPage } from './romantic/RomanticPublicPage';
 
 function PublicApp() {
   const { siteId } = useParams();
@@ -136,6 +137,10 @@ export default function App() {
         {/* Kyuu Apology & Comforting Interactive Routes */}
         <Route path="/kyuu" element={<KyuuPublicPage />} />
         <Route path="/kyuu/:siteId" element={<KyuuPublicPage />} />
+
+        {/* Tutuchit Romancetic Couple Keepsake Routes */}
+        <Route path="/romantic" element={<RomanticPublicPage />} />
+        <Route path="/romantic/:siteId" element={<RomanticPublicPage />} />
 
         {/* Legacy /v/:siteId/* route support */}
         <Route path="/v/:siteId/*" element={<PublicApp />} />

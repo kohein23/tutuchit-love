@@ -202,13 +202,14 @@ export async function fetchKyuuCmsProjects(): Promise<CoupleProject[]> {
 export async function saveKyuuCmsProject(project: CoupleProject): Promise<void> {
   const docId = (project.id || project.slug || 'couple').trim();
   const now = new Date().toISOString();
-  const payload: CoupleProject = {
+  const rawPayload: CoupleProject = {
     ...project,
     id: docId,
     slug: (project.slug || docId).trim(),
     createdAt: project.createdAt || now,
     updatedAt: now
   };
+  const payload = JSON.parse(JSON.stringify(rawPayload)) as CoupleProject;
   await setDoc(doc(db, KYUU_PRIMARY_COLLECTION, docId), payload);
 }
 

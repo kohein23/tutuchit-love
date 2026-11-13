@@ -22,11 +22,20 @@ import {
 } from '../kyuu/kyuuFirebase';
 import { KyuuCmsModal } from '../kyuu/components/KyuuCmsModal';
 import { SmartMedia } from '../kyuu/components/SmartMedia';
+import { MiniSite } from '../types/romantic';
+import { DEFAULT_WEBSITES, SAMPLE_IMAGES } from '../romantic/defaultData';
+import {
+  fetchRomanticCmsSites,
+  saveRomanticCmsSite,
+  deleteRomanticCmsSite
+} from '../romantic/romanticFirebase';
+import { RomanticCmsModal } from '../romantic/components/RomanticCmsModal';
 
 function SiteList() {
-  const [cmsMode, setCmsMode] = useState<'anniversary' | 'kyuu'>('anniversary');
+  const [cmsMode, setCmsMode] = useState<'anniversary' | 'kyuu' | 'romantic'>('anniversary');
   const [sites, setSites] = useState<SiteData[]>([]);
   const [kyuuProjects, setKyuuProjects] = useState<CoupleProject[]>([]);
+  const [romanticSites, setRomanticSites] = useState<MiniSite[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -41,6 +50,12 @@ function SiteList() {
   const [editingKyuu, setEditingKyuu] = useState<CoupleProject | null>(null);
   const [isNewKyuu, setIsNewKyuu] = useState(false);
   const [kyuuToDelete, setKyuuToDelete] = useState<CoupleProject | null>(null);
+
+  // Romantic Modal & Delete state
+  const [isRomanticModalOpen, setIsRomanticModalOpen] = useState(false);
+  const [editingRomantic, setEditingRomantic] = useState<MiniSite | null>(null);
+  const [isNewRomantic, setIsNewRomantic] = useState(false);
+  const [romanticToDelete, setRomanticToDelete] = useState<MiniSite | null>(null);
   
   // Delete confirm state
   const [siteToDelete, setSiteToDelete] = useState<SiteData | null>(null);
@@ -49,9 +64,10 @@ function SiteList() {
   const loadSites = async () => {
     try {
       setLoading(true);
-      const [snap, kyuuList] = await Promise.all([
+      const [snap, kyuuList, romanticList] = await Promise.all([
         getDocs(collection(db, 'sites')),
-        fetchKyuuCmsProjects()
+        fetchKyuuCmsProjects(),
+        fetchRomanticCmsSites()
       ]);
       const list: SiteData[] = snap.docs.map(d => {
         const data = d.data();
@@ -64,6 +80,7 @@ function SiteList() {
       });
       setSites(list);
       setKyuuProjects(kyuuList);
+      setRomanticSites(romanticList);
     } catch (err) {
       console.error('Failed to load sites:', err);
     } finally {
@@ -90,6 +107,20 @@ function SiteList() {
       setIsKyuuModalOpen(true);
       return;
     }
+    if (cmsMode === 'romantic') {
+      setEditingRomantic({
+        ...JSON.parse(JSON.stringify(DEFAULT_WEBSITES.default)),
+        id: '',
+        slug: '',
+        clientName: '',
+        clientPhone: '',
+        priceNote: '',
+        createdAt: new Date().toISOString()
+      });
+      setIsNewRomantic(true);
+      setIsRomanticModalOpen(true);
+      return;
+    }
     setEditingSite({
       ...defaultSiteData,
       id: '',
@@ -106,6 +137,25 @@ function SiteList() {
   const handleSaveKyuu = async (project: CoupleProject) => {
     await saveKyuuCmsProject(project);
     await loadSites();
+  };
+
+  const handleSaveRomantic = async (site: MiniSite) => {
+    await saveRomanticCmsSite(site);
+    await loadSites();
+  };
+
+  const handleDeleteRomanticConfirm = async () => {
+    if (!romanticToDelete) return;
+    try {
+      setIsDeleting(true);
+      await deleteRomanticCmsSite(romanticToDelete.id);
+      setRomanticSites(prev => prev.filter(r => r.id !== romanticToDelete.id));
+      setRomanticToDelete(null);
+    } catch (err: any) {
+      alert('Failed to delete: ' + err.message);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleDeleteKyuuConfirm = async () => {
@@ -133,7 +183,8 @@ function SiteList() {
 
   const handleSaveSite = async (savedData: SiteData) => {
     const siteId = savedData.id || savedData.slug || 'couple';
-    await setDoc(doc(db, 'sites', siteId), savedData);
+    const cleanPayload = JSON.parse(JSON.stringify(savedData)) as SiteData;
+    await setDoc(doc(db, 'sites', siteId), cleanPayload);
     await loadSites();
   };
 
@@ -188,12 +239,16 @@ function SiteList() {
             <span>
               {cmsMode === 'kyuu'
                 ? 'Kyuu (ချော့တဲ့) Website စာရင်း'
+                : cmsMode === 'romantic'
+                ? 'Tutuchit Romancetic စာရင်း'
                 : 'စုံတွဲများစာရင်း (Couple Projects)'}
             </span>
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {cmsMode === 'kyuu'
               ? 'ကောင်မလေးကိုချော့တဲ့ Interactive Website များ (/kyuu/:slug)'
+              : cmsMode === 'romantic'
+              ? 'Passcode Lock + 3D Gift + Memory Lane + Polaroid Keepsake (/romantic/:slug)'
               : 'Anniversary စုံတွဲပရောဂျက် အားလုံးကို စီမံခန့်ခွဲနိုင်သည့် စနစ် (/:slug)'}
           </p>
         </div>
@@ -204,14 +259,18 @@ function SiteList() {
         >
           <Plus size={18} />
           <span>
-            {cmsMode === 'kyuu' ? '+ Kyuu Website အသစ် ဖန်တီးမည်' : '+ စုံတွဲအသစ် ဖန်တီးမည်'}
+            {cmsMode === 'kyuu'
+              ? '+ Kyuu Website အသစ် ဖန်တီးမည်'
+              : cmsMode === 'romantic'
+              ? '+ Romancetic အသစ် ဖန်တီးမည်'
+              : '+ စုံတွဲအသစ် ဖန်တီးမည်'}
           </span>
         </button>
       </div>
 
       {/* Template Switcher Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1.5 bg-white border border-gray-200 rounded-2xl shadow-xs">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-white border border-gray-200 rounded-2xl shadow-xs">
           <button
             type="button"
             onClick={() => setCmsMode('anniversary')}
@@ -233,6 +292,17 @@ function SiteList() {
             }`}
           >
             🥺 Kyuu ချော့တဲ့ Website ({kyuuProjects.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setCmsMode('romantic')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              cmsMode === 'romantic'
+                ? 'bg-[#780614] text-white shadow-xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+            }`}
+          >
+            💝 Romancetic ({romanticSites.length})
           </button>
         </div>
       </div>
@@ -421,6 +491,177 @@ function SiteList() {
               );
             })}
         </div>
+      ) : cmsMode === 'romantic' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Romancetic Demo Card */}
+          {!romanticSites.some(rs => rs.id === 'default' || rs.slug === 'default') && (
+            <div className="bg-gradient-to-br from-rose-50/80 to-red-50/40 rounded-3xl p-6 border-2 border-dashed border-rose-300 flex flex-col justify-between space-y-4 hover:shadow-md transition-all">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold bg-[#780614] text-white px-3 py-1 rounded-full">
+                    Romancetic Demo
+                  </span>
+                  <span className="text-xs text-rose-800 font-medium font-mono">{baseHost}/romantic/default</span>
+                </div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  မူလ စံပြ Romancetic ဝက်ဘ်ဆိုက်
+                </h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  Passcode Lock (1500) · 3D Gift Box · Memory Lane · Polaroid JPEG Download
+                </p>
+              </div>
+              <div className="mt-2 flex items-center justify-between bg-white/80 rounded-xl p-2 text-xs border border-rose-200">
+                <span className="font-mono text-gray-600 truncate mr-2 select-all">
+                  {baseOrigin}/romantic/default
+                </span>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(`${baseOrigin}/romantic/default`);
+                    setCopiedId('romantic-default');
+                    setTimeout(() => setCopiedId(null), 2000);
+                  }}
+                  className="text-gray-500 hover:text-gray-900 p-1 shrink-0"
+                >
+                  {copiedId === 'romantic-default' ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+                </button>
+              </div>
+              <div className="flex items-center gap-2 pt-2">
+                <button
+                  onClick={() => {
+                    setEditingRomantic({ ...JSON.parse(JSON.stringify(DEFAULT_WEBSITES.default)), id: 'default', slug: 'default' });
+                    setIsNewRomantic(false);
+                    setIsRomanticModalOpen(true);
+                  }}
+                  className="flex-1 py-2 px-3 bg-white hover:bg-rose-50 text-[#780614] border border-rose-300 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Edit3 size={14} /> ပြင်ဆင်မည်
+                </button>
+                <a
+                  href="/romantic/default"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-2 bg-white hover:bg-rose-50 text-gray-700 border border-gray-300 rounded-xl transition-colors"
+                  title="Demo ဖွင့်ကြည့်မည်"
+                >
+                  <ExternalLink size={15} />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {romanticSites
+            .filter((rs) => {
+              const q = searchQuery.toLowerCase().trim();
+              if (!q) return true;
+              return (
+                (rs.clientName || '').toLowerCase().includes(q) ||
+                (rs.clientPhone || '').includes(q) ||
+                (rs.slug || '').toLowerCase().includes(q) ||
+                (rs.settings?.boyfriendName || '').toLowerCase().includes(q) ||
+                (rs.settings?.girlfriendName || '').toLowerCase().includes(q)
+              );
+            })
+            .map((rs) => {
+              const slugOrId = rs.slug || rs.id;
+              const publicUrl = `${baseOrigin}/romantic/${slugOrId}`;
+              const copyKey = `romantic-${slugOrId}`;
+              return (
+                <div
+                  key={rs.id}
+                  className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#780614] transition-colors leading-snug">
+                          {rs.clientName || `${rs.settings?.boyfriendName} & ${rs.settings?.girlfriendName}`}
+                        </h3>
+                        <span className="inline-block text-xs font-mono font-medium text-[#780614] bg-rose-50 px-2.5 py-0.5 rounded-full mt-1">
+                          {baseHost}/romantic/{slugOrId}
+                        </span>
+                      </div>
+                      <div className="w-11 h-11 rounded-2xl border border-rose-100 overflow-hidden bg-rose-50 shrink-0">
+                        <img
+                          src={rs.settings?.lockscreenImage || SAMPLE_IMAGES.lockscreen}
+                          alt={rs.clientName || slugOrId}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs text-gray-500 pt-2 border-t border-gray-100">
+                      <div className="flex items-center gap-1.5 text-rose-700 font-medium">
+                        <span>Passcode: {rs.settings?.passcode || '1500'}</span>
+                      </div>
+                      {rs.createdAt && (
+                        <div className="flex items-center gap-1.5">
+                          <Calendar size={13} />
+                          <span>{new Date(rs.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        </div>
+                      )}
+                      {rs.clientPhone && (
+                        <div className="flex items-center gap-1.5 text-gray-600">
+                          <Phone size={13} />
+                          <span>{rs.clientPhone}</span>
+                        </div>
+                      )}
+                      {rs.priceNote && (
+                        <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                          <CreditCard size={13} />
+                          <span>{rs.priceNote}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between bg-gray-50 rounded-xl p-2 text-xs border border-gray-200">
+                      <span className="font-mono text-gray-600 truncate mr-2 select-all">{publicUrl}</span>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(publicUrl);
+                          setCopiedId(copyKey);
+                          setTimeout(() => setCopiedId(null), 2000);
+                        }}
+                        className="text-gray-500 hover:text-gray-900 p-1 shrink-0"
+                        title="Copy Link"
+                      >
+                        {copiedId === copyKey ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                    <button
+                      onClick={() => {
+                        setEditingRomantic(rs);
+                        setIsNewRomantic(false);
+                        setIsRomanticModalOpen(true);
+                      }}
+                      className="flex-1 py-2 px-3 bg-gray-100 hover:bg-rose-50 hover:text-[#780614] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Edit3 size={14} />
+                      <span>ပြင်ဆင်မည်</span>
+                    </button>
+                    <a
+                      href={`/romantic/${slugOrId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors"
+                      title="ဝက်ဘ်ဆိုက် ဖွင့်ကြည့်မည်"
+                    >
+                      <ExternalLink size={15} />
+                    </a>
+                    <button
+                      onClick={() => setRomanticToDelete(rs)}
+                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                      title="ဖျက်မည်"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Default Demo Card if not already in sites */}
@@ -598,6 +839,49 @@ function SiteList() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Edit / Create Romancetic Modal */}
+      {isRomanticModalOpen && (
+        <RomanticCmsModal
+          isOpen={isRomanticModalOpen}
+          isNew={isNewRomantic}
+          initialData={editingRomantic}
+          onClose={() => {
+            setIsRomanticModalOpen(false);
+            setEditingRomantic(null);
+          }}
+          onSave={handleSaveRomantic}
+        />
+      )}
+
+      {/* Delete Romancetic Confirmation Modal */}
+      {romanticToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-xl border border-gray-200">
+            <h3 className="text-lg font-bold text-gray-900">Romancetic ပရောဂျက် ဖျက်ရန် သေချာပါသလား?</h3>
+            <p className="text-sm text-gray-600">
+              <span className="font-semibold text-rose-800">
+                "{romanticToDelete.clientName || romanticToDelete.id}"
+              </span> ကို ဖျက်လိုက်ပါက ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ။
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                onClick={() => setRomanticToDelete(null)}
+                className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+              >
+                မဖျက်တော့ပါ
+              </button>
+              <button
+                onClick={handleDeleteRomanticConfirm}
+                disabled={isDeleting}
+                className="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
+              >
+                {isDeleting ? 'ဖျက်နေသည်...' : 'ဖျက်မည်'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

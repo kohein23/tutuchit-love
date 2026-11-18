@@ -20,6 +20,7 @@ import CmsLogin from './pages/CmsLogin';
 import CmsDashboard from './pages/CmsDashboard';
 import { KyuuPublicPage } from './kyuu/KyuuPublicPage';
 import { RomanticPublicPage } from './romantic/RomanticPublicPage';
+import { DearCrushPublicPage } from './dearcrush/DearCrushPublicPage';
 
 function PublicApp() {
   const { siteId } = useParams();
@@ -141,6 +142,10 @@ export default function App() {
         {/* Tutuchit Romantic Couple Keepsake Routes */}
         <Route path="/romantic" element={<RomanticPublicPage />} />
         <Route path="/romantic/:siteId" element={<RomanticPublicPage />} />
+
+        {/* Tutuchit Dear Crush Confession Routes */}
+        <Route path="/dearcrush" element={<DearCrushPublicPage />} />
+        <Route path="/dearcrush/:siteId" element={<DearCrushPublicPage />} />
 
         {/* Legacy /v/:siteId/* route support */}
         <Route path="/v/:siteId/*" element={<PublicApp />} />

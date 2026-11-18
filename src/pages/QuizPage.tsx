@@ -91,24 +91,26 @@ export function QuizPage() {
   const isPerfectScore = score === totalQuestions;
 
   return (
-    <main className="relative z-10 flex flex-col items-center justify-center min-h-screen p-4 sm:p-8">
+    <main className="relative z-10 flex flex-col items-center justify-center min-h-[100dvh] w-full overflow-x-hidden px-4 py-8 pb-20 sm:p-8 sm:pb-12">
       <motion.div
         initial={{ opacity: 0, scale: 0.92, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.5, type: "spring", bounce: 0.35 }}
-        className="w-full max-w-2xl bg-white/70 backdrop-blur-2xl border-2 border-white/80 shadow-[0_16px_48px_rgba(255,105,180,0.3)] rounded-[2.5rem] p-6 sm:p-10 flex flex-col items-center text-center relative overflow-hidden"
+        className="w-full max-w-2xl bg-white/70 backdrop-blur-2xl border-2 border-white/80 shadow-[0_16px_48px_rgba(255,105,180,0.3)] rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 md:p-10 flex flex-col items-center text-center relative overflow-hidden"
       >
         <button 
+          type="button"
           onClick={() => navigate('/surprise/games')}
-          className="absolute top-6 left-6 text-pink-500 hover:text-pink-700 transition-colors bg-white/80 hover:bg-white p-2.5 rounded-full shadow-md z-20 border border-pink-100 cursor-pointer"
+          aria-label="Back"
+          className="absolute top-4 left-4 sm:top-6 sm:left-6 text-pink-500 hover:text-pink-700 transition-colors bg-white/85 hover:bg-white min-w-[42px] min-h-[42px] p-2.5 rounded-full shadow-md z-20 border border-pink-100 flex items-center justify-center cursor-pointer"
         >
           <ArrowLeft size={18} />
         </button>
         
         {!showResult ? (
-          <div className="w-full pt-10 sm:pt-2">
+          <div className="w-full pt-12 sm:pt-8">
             {/* Cute Header with animated progress bar */}
-            <div className="mb-4 flex justify-between items-center px-2 w-full">
+            <div className="mb-4 flex flex-wrap justify-between items-center gap-2 px-1 w-full">
               <div className="bg-pink-100 text-[#FF2E74] font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-pink-200 flex items-center gap-1.5">
                 <span>💖</span>
                 <span>Question {currentQ + 1} of {totalQuestions}</span>
@@ -120,7 +122,7 @@ export function QuizPage() {
             </div>
 
             {/* Visual Progress Bar with sliding heart */}
-            <div className="w-full h-2.5 bg-pink-100/80 rounded-full overflow-hidden mb-6 relative">
+            <div className="w-full h-2.5 bg-pink-100/80 rounded-full overflow-hidden mb-5 sm:mb-6 relative">
               <motion.div
                 className="h-full bg-gradient-to-r from-[#FF2A6D] via-[#FF5388] to-[#FF758C] rounded-full"
                 initial={{ width: 0 }}
@@ -138,9 +140,9 @@ export function QuizPage() {
                 transition={{ duration: 0.3 }}
                 className="w-full"
               >
-                <div className="bg-gradient-to-tr from-pink-50/70 to-rose-50/70 p-5 sm:p-7 rounded-3xl border border-pink-100 mb-6 shadow-sm">
+                <div className="bg-gradient-to-tr from-pink-50/70 to-rose-50/70 p-4 sm:p-7 rounded-3xl border border-pink-100 mb-5 sm:mb-6 shadow-sm">
                   <h2
-                    className="text-xl sm:text-2xl font-black text-gray-800 leading-relaxed drop-shadow-xs"
+                    className="text-lg sm:text-2xl font-black text-gray-800 leading-relaxed drop-shadow-xs break-words"
                     style={{ fontFamily: 'Georgia, serif' }}
                   >
                     {siteData.quiz.questions[currentQ].question}
@@ -157,11 +159,11 @@ export function QuizPage() {
                       if (idx === siteData.quiz.questions[currentQ].answer) {
                         btnClass = "bg-emerald-50 border-2 border-emerald-400 text-emerald-900 shadow-md shadow-emerald-100";
                         letterClass = "bg-emerald-500 text-white border-emerald-500";
-                        Icon = <Check className="text-emerald-600" size={20} />;
+                        Icon = <Check className="text-emerald-600 shrink-0" size={20} />;
                       } else if (idx === selectedOpt) {
                         btnClass = "bg-rose-50 border-2 border-rose-400 text-rose-900 shadow-md shadow-rose-100";
                         letterClass = "bg-rose-500 text-white border-rose-500";
-                        Icon = <X className="text-rose-600" size={20} />;
+                        Icon = <X className="text-rose-600 shrink-0" size={20} />;
                       }
                     }
 
@@ -172,15 +174,15 @@ export function QuizPage() {
                         whileTap={!isAnswered ? { scale: 0.985 } : {}}
                         onClick={() => handleOptionClick(idx)}
                         disabled={isAnswered}
-                        className={`w-full p-4 rounded-2xl flex items-center justify-between transition-all cursor-pointer ${btnClass}`}
+                        className={`w-full min-h-[52px] p-3.5 sm:p-4 rounded-2xl flex items-center justify-between gap-2 transition-all cursor-pointer ${btnClass}`}
                       >
-                        <div className="flex items-center gap-3 text-left">
-                          <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm transition-colors ${letterClass}`}>
+                        <div className="flex items-center gap-3 text-left min-w-0">
+                          <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm transition-colors shrink-0 ${letterClass}`}>
                             {OPTION_LETTERS[idx] || (idx + 1)}
                           </span>
-                          <span className="font-bold text-base sm:text-lg">{opt}</span>
+                          <span className="font-bold text-sm sm:text-lg break-words">{opt}</span>
                         </div>
-                        {Icon && <span className="mr-1">{Icon}</span>}
+                        {Icon && <span className="mr-1 shrink-0">{Icon}</span>}
                       </motion.button>
                     );
                   })}

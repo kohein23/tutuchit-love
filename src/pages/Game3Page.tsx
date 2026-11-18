@@ -21,19 +21,19 @@ export function Game3Page() {
   };
 
   return (
-    <main className="relative z-10 flex flex-col items-center justify-center min-h-screen p-4 sm:p-8">
+    <main className="relative z-10 flex flex-col items-center justify-center min-h-[100dvh] w-full overflow-x-hidden px-3 py-6 pb-20 sm:p-8 sm:pb-12">
       <motion.div
         initial={{ opacity: 0, scale: 0.92, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.5, type: "spring", bounce: 0.35 }}
-        className="w-full max-w-2xl bg-white/50 backdrop-blur-2xl border border-white/70 shadow-[0_8px_32px_0_rgba(255,182,193,0.4)] rounded-[2.5rem] p-5 sm:p-8 flex flex-col items-center text-center relative overflow-hidden"
+        className="w-full max-w-2xl bg-white/50 backdrop-blur-2xl border border-white/70 shadow-[0_8px_32px_0_rgba(255,182,193,0.4)] rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 flex flex-col items-center text-center relative overflow-hidden"
       >
         {/* Top Navigation */}
         <div className="w-full flex items-center justify-start mb-2">
           <button 
             type="button"
             onClick={() => navigate('/surprise/games')}
-            className="text-pink-500 hover:text-pink-700 transition-colors bg-white/70 hover:bg-white px-3.5 py-2 rounded-full shadow-xs z-20 flex items-center gap-1.5 text-xs font-semibold"
+            className="text-pink-500 hover:text-pink-700 transition-colors bg-white/75 hover:bg-white px-3.5 py-2 min-h-[40px] rounded-full shadow-xs z-20 flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft size={16} />
             <span>ဂိမ်းမီနူး</span>
@@ -41,7 +41,7 @@ export function Game3Page() {
         </div>
 
         {/* Selected Mini Game Container based on CMS selection */}
-        <div className="w-full">
+        <div className="w-full overflow-x-hidden">
           {activeGame === 'flappy_bird' && (
             <FlappyBirdGame
               title={siteData.game3?.title || "Let's overcome all obstacles together 💕"}

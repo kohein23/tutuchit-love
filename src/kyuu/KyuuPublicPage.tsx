@@ -249,7 +249,8 @@ export const KyuuPublicPage: React.FC = () => {
       : defaultKyuuProject.hitReset.ouchPhrases;
     const phrase = phrases[Math.floor(Math.random() * phrases.length)];
     const angle = Math.random() * Math.PI * 2;
-    const radius = 64 + Math.random() * 44;
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 380;
+    const radius = (isNarrow ? 46 : 62) + Math.random() * (isNarrow ? 28 : 42);
     const newId = ++ouchCounterRef.current;
 
     const item: FloatingOuch = {
@@ -445,24 +446,24 @@ export const KyuuPublicPage: React.FC = () => {
 
       {/* Main Interactive Card */}
       {!loading && !notFound && (
-        <div className="relative z-10 w-full max-w-[365px] pt-3">
+        <div className="relative z-10 w-full max-w-[375px] sm:max-w-[420px] pt-10 sm:pt-6">
           {/* Translucent pink striped washi tape */}
           <div
             aria-hidden="true"
             className="kyuu-washi-tape mx-auto w-24 h-5 -mb-2.5 relative z-20 rounded-[2px] shadow-xs rotate-[-1deg] opacity-95 border border-white/40"
           />
 
-          <div className="relative rounded-[32px] bg-gradient-to-b from-[#ffffff] via-[#fff9fb] to-[#fff4f7] shadow-[0_20px_50px_rgba(244,63,94,0.14),0_4px_16px_rgba(0,0,0,0.04)] border border-stone-200/50 px-6 pt-5 pb-6 overflow-hidden">
+          <div className="relative rounded-[28px] sm:rounded-[32px] bg-gradient-to-b from-[#ffffff] via-[#fff9fb] to-[#fff4f7] shadow-[0_20px_50px_rgba(244,63,94,0.14),0_4px_16px_rgba(0,0,0,0.04)] border border-stone-200/50 px-5 sm:px-7 pt-5 pb-6 overflow-hidden">
             {/* Dedicated Card Header Row (Never overlaps subtitle or title) */}
             {stage !== 'home' && (
-              <div className="min-h-[34px] flex items-center justify-between mb-1">
+              <div className="min-h-[40px] flex items-center justify-between mb-1">
                 <button
                   type="button"
                   onClick={goBackStage}
                   aria-label="Back"
-                  className="w-8 h-8 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-500 flex items-center justify-center shadow-2xs hover:bg-rose-100 active:scale-90 transition-all cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-500 flex items-center justify-center shadow-2xs hover:bg-rose-100 active:scale-90 transition-all cursor-pointer"
                 >
-                  <ArrowLeft size={14} />
+                  <ArrowLeft size={16} />
                 </button>
 
                 {stage === 'hit-reset' ? (
@@ -470,12 +471,12 @@ export const KyuuPublicPage: React.FC = () => {
                     type="button"
                     onClick={toggleMute}
                     aria-label={isMuted ? 'Unmute sounds' : 'Mute sounds'}
-                    className="w-8 h-8 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-500 flex items-center justify-center shadow-2xs hover:bg-rose-100 active:scale-90 transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-rose-50/80 border border-rose-200/70 text-rose-500 flex items-center justify-center shadow-2xs hover:bg-rose-100 active:scale-90 transition-all cursor-pointer"
                   >
-                    {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                    {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
                   </button>
                 ) : (
-                  <span className="w-8" />
+                  <span className="w-10" />
                 )}
               </div>
             )}

@@ -494,28 +494,28 @@ export function RomanticPublicPage() {
         </main>
       ) : (
         /* UNLOCKED 3-CHAPTER CUSTOMER FLOW */
-        <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-14 pb-10 flex flex-col justify-between">
+        <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 pt-16 sm:pt-14 pb-10 flex flex-col justify-between">
           {/* CHAPTER 1: COUNTER, 3D GIFT BOX & LOVE LETTER (tab === 0) */}
           {tab === 0 && (
-            <section className="flex-1 flex flex-col items-center justify-center space-y-8 py-2">
-              <div className="text-center max-w-2xl">
-                <h1 className="text-2xl sm:text-4xl font-bold font-myanmar-title text-white leading-snug drop-shadow-sm">
+            <section className="flex-1 flex flex-col items-center justify-center space-y-6 sm:space-y-8 py-2">
+              <div className="text-center max-w-2xl px-1">
+                <h1 className="text-2xl sm:text-4xl font-bold font-myanmar-title text-white leading-snug drop-shadow-sm break-words">
                   {settings.letterTitle || 'Happy Boyfriend Day, My Forever Person! ❤️'}
                 </h1>
               </div>
 
               {/* Crisp White Horizontal Counter Bar Matching Screenshot 2 */}
-              <div className="w-full max-w-[660px] rounded-[28px] bg-white px-5 py-4 sm:px-7 sm:py-5 shadow-[0_18px_50px_rgba(0,0,0,0.34)] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <div className="w-full max-w-[660px] rounded-[24px] sm:rounded-[28px] bg-white px-4 py-4 sm:px-7 sm:py-5 shadow-[0_18px_50px_rgba(0,0,0,0.34)] flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4">
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-400 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
                     <Calendar size={18} />
                   </div>
-                  <span className="text-xs sm:text-[13px] font-bold tracking-[0.12em] uppercase text-[#780614] whitespace-nowrap">
+                  <span className="text-[11px] sm:text-[13px] font-bold tracking-[0.1em] sm:tracking-[0.12em] uppercase text-[#780614] text-center sm:text-left">
                     OUR LOVE JOURNEY COUNTER ✨
                   </span>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 sm:gap-2.5 w-full sm:w-auto">
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 w-full sm:w-auto">
                   {[
                     { value: elapsed.days, label: 'DAYS' },
                     { value: pad2(elapsed.hours), label: 'HOURS' },
@@ -524,12 +524,12 @@ export function RomanticPublicPage() {
                   ].map((unit) => (
                     <div
                       key={unit.label}
-                      className="min-w-[64px] sm:min-w-[70px] rounded-2xl bg-[#fff5f7] border border-rose-200/80 py-2 px-2 flex flex-col items-center justify-center"
+                      className="min-w-0 sm:min-w-[70px] rounded-2xl bg-[#fff5f7] border border-rose-200/80 py-2 px-1 sm:px-2 flex flex-col items-center justify-center"
                     >
-                      <span className="text-lg sm:text-2xl font-bold text-[#e11d48] tabular-nums leading-tight">
+                      <span className="text-base sm:text-2xl font-bold text-[#e11d48] tabular-nums leading-tight">
                         {unit.value}
                       </span>
-                      <span className="text-[9px] font-bold tracking-wider text-stone-400 mt-0.5">
+                      <span className="text-[8.5px] sm:text-[9px] font-bold tracking-wider text-stone-400 mt-0.5">
                         {unit.label}
                       </span>
                     </div>

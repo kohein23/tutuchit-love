@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { Heart, Music, Sparkles, VolumeX } from 'lucide-react';
 import { DearCrushSite } from './types';
-import { DEFAULT_DEAR_CRUSH_SITE } from './defaultData';
+import { DEAR_CRUSH_ASSETS, DEFAULT_DEAR_CRUSH_SITE } from './defaultData';
 import { resolveDearCrushSite } from './dearCrushFirebase';
+import { DearCrushMedia } from './components/DearCrushMedia';
 
 type CrushStage = 'intro' | 'question' | 'accepted';
 
@@ -142,7 +143,13 @@ function TuTuChitBadge({ badgeLogoUrl }: { badgeLogoUrl?: string }) {
   if (badgeLogoUrl) {
     return (
       <div className="w-10 h-10 rounded-full bg-white shadow-md border-2 border-white overflow-hidden flex items-center justify-center">
-        <img src={badgeLogoUrl} alt="TuTuChit" className="w-full h-full object-cover" />
+        <DearCrushMedia
+          src={badgeLogoUrl}
+          fallbackSrc={DEAR_CRUSH_ASSETS.happyPanda}
+          alt="TuTuChit"
+          className="w-full h-full object-cover"
+          emojiClassName="text-xl leading-none select-none"
+        />
       </div>
     );
   }
@@ -456,10 +463,12 @@ export function DearCrushPublicPage() {
                   transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
                   className="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center overflow-hidden rounded-2xl bg-white"
                 >
-                  <img
-                    src={activeData.introImage || DEFAULT_DEAR_CRUSH_SITE.introImage}
-                    alt="Happy Panda"
-                    className="w-full h-full object-contain mix-blend-multiply"
+                  <DearCrushMedia
+                    src={activeData.introImage}
+                    fallbackSrc={DEFAULT_DEAR_CRUSH_SITE.introImage}
+                    alt="Intro Sticker"
+                    blendDefaultWhite
+                    emojiClassName="text-7xl sm:text-8xl leading-none select-none"
                   />
                 </motion.div>
 
@@ -510,10 +519,12 @@ export function DearCrushPublicPage() {
                   transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
                   className="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center overflow-hidden rounded-2xl bg-white"
                 >
-                  <img
-                    src={activeData.questionImage || DEFAULT_DEAR_CRUSH_SITE.questionImage}
-                    alt="Pleading Panda"
-                    className="w-full h-full object-contain mix-blend-multiply"
+                  <DearCrushMedia
+                    src={activeData.questionImage}
+                    fallbackSrc={DEFAULT_DEAR_CRUSH_SITE.questionImage}
+                    alt="Question Sticker"
+                    blendDefaultWhite
+                    emojiClassName="text-7xl sm:text-8xl leading-none select-none"
                   />
                 </motion.div>
 
@@ -587,10 +598,12 @@ export function DearCrushPublicPage() {
                   }}
                   className="w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center overflow-hidden rounded-2xl bg-white"
                 >
-                  <img
-                    src={activeData.successImage || DEFAULT_DEAR_CRUSH_SITE.successImage}
-                    alt="Happy Hugging Couple"
-                    className="w-full h-full object-contain mix-blend-multiply"
+                  <DearCrushMedia
+                    src={activeData.successImage}
+                    fallbackSrc={DEFAULT_DEAR_CRUSH_SITE.successImage}
+                    alt="Celebration Sticker"
+                    blendDefaultWhite
+                    emojiClassName="text-7xl sm:text-8xl leading-none select-none"
                   />
                 </motion.div>
 

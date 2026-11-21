@@ -1,8 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { X, Upload, RotateCcw, Plus, Trash2, Heart } from 'lucide-react';
+import { X, Sparkles, RotateCcw, Plus, Trash2, Heart } from 'lucide-react';
 import { DearCrushSite } from '../types';
 import { DEAR_CRUSH_ASSETS, DEFAULT_DEAR_CRUSH_SITE } from '../defaultData';
-import { compressDataUrl, normalizeDearCrushSlug } from '../dearCrushFirebase';
+import { describeMediaKind, normalizeDearCrushSlug } from '../dearCrushFirebase';
+import { DearCrushMedia } from './DearCrushMedia';
+import { DearCrushMediaPicker } from './DearCrushMediaPicker';
+
+type MediaFieldKey = 'introImage' | 'questionImage' | 'successImage' | 'badgeLogoUrl';
+
+interface PickerTarget {
+  field: MediaFieldKey;
+  title: string;
+  defaultValue: string;
+}
 
 interface DearCrushCmsModalProps {
   isOpen: boolean;
@@ -23,6 +33,8 @@ export function DearCrushCmsModal({
   const [saving, setSaving] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [newTaunt, setNewTaunt] = useState('');
+  const [formError, setFormError] = useState('');
+  const [pickerTarget, setPickerTarget] = useState<PickerTarget | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -48,24 +60,11 @@ export function DearCrushCmsModal({
       setSlugTouched(false);
     }
     setNewTaunt('');
+    setFormError('');
+    setPickerTarget(null);
   }, [isOpen, initialData, isNew]);
 
   if (!isOpen) return null;
-
-  const handleImageUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    field: 'introImage' | 'questionImage' | 'successImage' | 'badgeLogoUrl'
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const raw = reader.result as string;
-      const compressed = await compressDataUrl(raw, field === 'badgeLogoUrl' ? 400 : 900, 0.85);
-      setForm((prev) => ({ ...prev, [field]: compressed }));
-    };
-    reader.readAsDataURL(file);
-  };
 
   const handleClientNameChange = (val: string) => {
     setForm((prev) => {
@@ -97,8 +96,9 @@ export function DearCrushCmsModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     if (!form.slug && !form.id) {
-      alert('Slug (လိပ်စာအမည်) ထည့်သွင်းပေးပါ (ဥပမာ - koko-crush)');
+      setFormError('Slug (လိပ်စာအမည်) ထည့်သွင်းပေးပါ (ဥပမာ - koko-crush)');
       return;
     }
     try {
@@ -106,7 +106,7 @@ export function DearCrushCmsModal({
       await onSave(form);
       onClose();
     } catch (err: any) {
-      alert('သိမ်းဆည်းရာတွင် အဆင်မပြေပါ: ' + (err?.message || err));
+      setFormError('သိမ်းဆည်းရာတွင် အဆင်မပြေပါ: ' + (err?.message || err));
     } finally {
       setSaving(false);
     }
@@ -141,6 +141,12 @@ export function DearCrushCmsModal({
 
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          {formError && (
+            <div className="px-4 py-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
+              {formError}
+            </div>
+          )}
+
           {/* Section 1: Client & Link Settings */}
           <div className="space-y-4 bg-rose-50/40 border border-rose-100 rounded-2xl p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
@@ -230,21 +236,92 @@ export function DearCrushCmsModal({
                 <span>နောက်ခံသီချင်း (Music Box) ဖွင့်မည်</span>
               </label>
             </div>
+
+            {form.showBrandBadge !== false && (
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-rose-100/80">
+                <div className="w-11 h-11 rounded-full bg-white border border-rose-200 shadow-xs overflow-hidden flex items-center justify-center shrink-0">
+                  {form.badgeLogoUrl ? (
+                    <DearCrushMedia
+                      src={form.badgeLogoUrl}
+                      fallbackSrc={DEAR_CRUSH_ASSETS.happyPanda}
+                      className="w-full h-full object-cover"
+                      emojiClassName="text-xl leading-none"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-rose-100 via-pink-50 to-sky-100 flex flex-col items-center justify-center leading-none">
+                      <span className="text-[11px]">👩‍❤️‍👨</span>
+                      <span className="text-[6px] font-bold text-[#e11d48]">တူတူချစ်</span>
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-gray-700">
+                    အပေါ်ဆုံး Badge ပုံ / Sticker / Emoji
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    {form.badgeLogoUrl ? describeMediaKind(form.badgeLogoUrl) : 'မူလ တူတူချစ် Logo'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickerTarget({
+                        field: 'badgeLogoUrl',
+                        title: 'အပေါ်ဆုံး Badge ပုံ / Sticker / Emoji ပြောင်းမည်',
+                        defaultValue: ''
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    <Sparkles size={13} />
+                    <span>ပုံပြောင်းမည်</span>
+                  </button>
+                  {form.badgeLogoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((p) => ({ ...p, badgeLogoUrl: '' }))}
+                      className="p-2 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-gray-600 cursor-pointer"
+                      title="မူလ Logo ပြန်ထားမည်"
+                    >
+                      <RotateCcw size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Section 2: Screen 1 Intro */}
           <div className="space-y-3 border border-gray-200 rounded-2xl p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
-              ၂။ ပထမစာမျက်နှာ (Intro Screen)
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
+                ၂။ ပထမစာမျက်နှာ (Intro Screen)
+              </h3>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-100">
+                {describeMediaKind(form.introImage || DEAR_CRUSH_ASSETS.happyPanda)}
+              </span>
+            </div>
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <div className="w-24 h-24 rounded-2xl border border-rose-100 bg-rose-50/40 p-1.5 shrink-0 flex flex-col items-center justify-center overflow-hidden">
-                <img
-                  src={form.introImage || DEAR_CRUSH_ASSETS.happyPanda}
+              <button
+                type="button"
+                onClick={() =>
+                  setPickerTarget({
+                    field: 'introImage',
+                    title: 'ပထမစာမျက်နှာ ပုံ / Sticker / Emoji ပြောင်းမည်',
+                    defaultValue: DEAR_CRUSH_ASSETS.happyPanda
+                  })
+                }
+                className="w-24 h-24 rounded-2xl border border-rose-100 hover:border-rose-300 bg-rose-50/40 p-1.5 shrink-0 flex items-center justify-center overflow-hidden cursor-pointer transition-colors"
+                title="ပုံ / Sticker / Emoji ပြောင်းရန် နှိပ်ပါ"
+              >
+                <DearCrushMedia
+                  src={form.introImage}
+                  fallbackSrc={DEAR_CRUSH_ASSETS.happyPanda}
                   alt="Intro preview"
-                  className="w-full h-full object-contain"
+                  emojiClassName="text-5xl leading-none"
                 />
-              </div>
+              </button>
               <div className="flex-1 w-full space-y-2.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -269,20 +346,24 @@ export function DearCrushCmsModal({
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-rose-400 outline-none"
                     />
                   </div>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
-                    <Upload size={13} />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickerTarget({
+                        field: 'introImage',
+                        title: 'ပထမစာမျက်နှာ ပုံ / Sticker / Emoji ပြောင်းမည်',
+                        defaultValue: DEAR_CRUSH_ASSETS.happyPanda
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    <Sparkles size={13} />
                     <span>ပုံပြောင်းမည်</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleImageUpload(e, 'introImage')}
-                    />
-                  </label>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, introImage: DEAR_CRUSH_ASSETS.happyPanda }))}
-                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600"
+                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 cursor-pointer"
                     title="မူလပုံ ပြန်ထားမည်"
                   >
                     <RotateCcw size={14} />
@@ -294,17 +375,34 @@ export function DearCrushCmsModal({
 
           {/* Section 3: Screen 2 Question + Dodging No */}
           <div className="space-y-3 border border-gray-200 rounded-2xl p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
-              ၃။ ဒုတိယစာမျက်နှာ (Crush မေးခွန်း &amp; No ထွက်ပြေးစနစ်)
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
+                ၃။ ဒုတိယစာမျက်နှာ (Crush မေးခွန်း &amp; No ထွက်ပြေးစနစ်)
+              </h3>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-100 shrink-0">
+                {describeMediaKind(form.questionImage || DEAR_CRUSH_ASSETS.pleadingPanda)}
+              </span>
+            </div>
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <div className="w-24 h-24 rounded-2xl border border-rose-100 bg-rose-50/40 p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
-                <img
-                  src={form.questionImage || DEAR_CRUSH_ASSETS.pleadingPanda}
+              <button
+                type="button"
+                onClick={() =>
+                  setPickerTarget({
+                    field: 'questionImage',
+                    title: 'ဒုတိယစာမျက်နှာ ပုံ / Sticker / Emoji ပြောင်းမည်',
+                    defaultValue: DEAR_CRUSH_ASSETS.pleadingPanda
+                  })
+                }
+                className="w-24 h-24 rounded-2xl border border-rose-100 hover:border-rose-300 bg-rose-50/40 p-1.5 shrink-0 flex items-center justify-center overflow-hidden cursor-pointer transition-colors"
+                title="ပုံ / Sticker / Emoji ပြောင်းရန် နှိပ်ပါ"
+              >
+                <DearCrushMedia
+                  src={form.questionImage}
+                  fallbackSrc={DEAR_CRUSH_ASSETS.pleadingPanda}
                   alt="Question preview"
-                  className="w-full h-full object-contain"
+                  emojiClassName="text-5xl leading-none"
                 />
-              </div>
+              </button>
               <div className="flex-1 w-full space-y-2.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">ခေါင်းစဉ်</label>
@@ -345,20 +443,24 @@ export function DearCrushCmsModal({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 items-center pt-1">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
-                    <Upload size={13} />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickerTarget({
+                        field: 'questionImage',
+                        title: 'ဒုတိယစာမျက်နှာ ပုံ / Sticker / Emoji ပြောင်းမည်',
+                        defaultValue: DEAR_CRUSH_ASSETS.pleadingPanda
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    <Sparkles size={13} />
                     <span>ပုံပြောင်းမည်</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleImageUpload(e, 'questionImage')}
-                    />
-                  </label>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, questionImage: DEAR_CRUSH_ASSETS.pleadingPanda }))}
-                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600"
+                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 cursor-pointer"
                     title="မူလပုံ ပြန်ထားမည်"
                   >
                     <RotateCcw size={14} />
@@ -419,17 +521,34 @@ export function DearCrushCmsModal({
 
           {/* Section 4: Screen 3 Celebration */}
           <div className="space-y-3 border border-gray-200 rounded-2xl p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
-              ၄။ တတိယစာမျက်နှာ (Yes နှိပ်ပြီးနောက် Celebration)
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
+                ၄။ တတိယစာမျက်နှာ (Yes နှိပ်ပြီးနောက် Celebration)
+              </h3>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-100 shrink-0">
+                {describeMediaKind(form.successImage || DEAR_CRUSH_ASSETS.hugCouple)}
+              </span>
+            </div>
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <div className="w-24 h-24 rounded-2xl border border-rose-100 bg-rose-50/40 p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
-                <img
-                  src={form.successImage || DEAR_CRUSH_ASSETS.hugCouple}
+              <button
+                type="button"
+                onClick={() =>
+                  setPickerTarget({
+                    field: 'successImage',
+                    title: 'တတိယစာမျက်နှာ ပုံ / Sticker / Emoji ပြောင်းမည်',
+                    defaultValue: DEAR_CRUSH_ASSETS.hugCouple
+                  })
+                }
+                className="w-24 h-24 rounded-2xl border border-rose-100 hover:border-rose-300 bg-rose-50/40 p-1.5 shrink-0 flex items-center justify-center overflow-hidden cursor-pointer transition-colors"
+                title="ပုံ / Sticker / Emoji ပြောင်းရန် နှိပ်ပါ"
+              >
+                <DearCrushMedia
+                  src={form.successImage}
+                  fallbackSrc={DEAR_CRUSH_ASSETS.hugCouple}
                   alt="Success preview"
-                  className="w-full h-full object-contain"
+                  emojiClassName="text-5xl leading-none"
                 />
-              </div>
+              </button>
               <div className="flex-1 w-full space-y-2.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">ခေါင်းစဉ်</label>
@@ -450,20 +569,24 @@ export function DearCrushCmsModal({
                   />
                 </div>
                 <div className="flex flex-wrap gap-2 items-center">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
-                    <Upload size={13} />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickerTarget({
+                        field: 'successImage',
+                        title: 'တတိယစာမျက်နှာ ပုံ / Sticker / Emoji ပြောင်းမည်',
+                        defaultValue: DEAR_CRUSH_ASSETS.hugCouple
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    <Sparkles size={13} />
                     <span>ပုံပြောင်းမည်</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleImageUpload(e, 'successImage')}
-                    />
-                  </label>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, successImage: DEAR_CRUSH_ASSETS.hugCouple }))}
-                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600"
+                    className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 cursor-pointer"
                     title="မူလပုံ ပြန်ထားမည်"
                   >
                     <RotateCcw size={14} />
@@ -478,20 +601,34 @@ export function DearCrushCmsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
+              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
             >
               မသိမ်းတော့ပါ
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#ff1f6d] to-rose-600 hover:opacity-95 shadow-md disabled:opacity-60 transition-all"
+              className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#ff1f6d] to-rose-600 hover:opacity-95 shadow-md disabled:opacity-60 transition-all cursor-pointer"
             >
               {saving ? 'သိမ်းဆည်းနေသည်...' : 'သိမ်းဆည်းမည် ❤️'}
             </button>
           </div>
         </form>
       </div>
+
+      {/* Universal Any-Format Photo / Sticker / Emoji Picker */}
+      {pickerTarget && (
+        <DearCrushMediaPicker
+          isOpen={true}
+          title={pickerTarget.title}
+          currentValue={(form[pickerTarget.field] as string) || ''}
+          defaultValue={pickerTarget.defaultValue}
+          onSelect={(newValue) => {
+            setForm((prev) => ({ ...prev, [pickerTarget.field]: newValue }));
+          }}
+          onClose={() => setPickerTarget(null)}
+        />
+      )}
     </div>
   );
 }

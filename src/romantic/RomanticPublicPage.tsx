@@ -12,6 +12,7 @@ import {
   Lock,
   MapPin,
   Music,
+  Share2,
   Sparkles,
   VolumeX,
   X
@@ -21,7 +22,14 @@ import { subscribeRomanticSite } from './romanticFirebase';
 import { SAMPLE_IMAGES } from './defaultData';
 import { soundController } from './soundController';
 import { BlueRibbonBow, CuteTeddyBear, GoldenSatinBow } from './components/RomanticArt';
-import { PolaroidCardFrame, downloadPolaroidJpeg } from './components/PolaroidCardFrame';
+import {
+  PolaroidCardFrame,
+  PolaroidExportResult,
+  canShareImageFile,
+  downloadPolaroidJpeg,
+  shareImageFile,
+  triggerBlobDownload
+} from './components/PolaroidCardFrame';
 
 const FLOATING_ACCENTS = [
   { char: '♥', left: '2%', top: '4%', size: 'text-base', delay: '0s', opacity: 'opacity-15' },
@@ -74,6 +82,7 @@ export function RomanticPublicPage() {
   const [developing, setDeveloping] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadToast, setDownloadToast] = useState('');
+  const [exportPreview, setExportPreview] = useState<PolaroidExportResult | null>(null);
   const polaroidRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -221,15 +230,20 @@ export function RomanticPublicPage() {
     if (!site || downloading) return;
     setDownloading(true);
     try {
-      await downloadPolaroidJpeg(
+      const result = await downloadPolaroidJpeg(
         polaroidRef.current,
         site.polaroid,
         site.settings.boyfriendName,
         site.settings.girlfriendName
       );
-      soundController.playSparkle();
-      setDownloadToast('အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ! 📸');
-      window.setTimeout(() => setDownloadToast(''), 3200);
+      if (result.status === 'downloaded' || result.status === 'shared') {
+        soundController.playSparkle();
+        setDownloadToast('အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ! 📸');
+        window.setTimeout(() => setDownloadToast(''), 3200);
+      } else if (result.status === 'preview') {
+        soundController.playSparkle();
+        setExportPreview(result);
+      }
     } catch (err) {
       console.error('Failed to save Polaroid JPEG:', err);
       setDownloadToast('ပုံသိမ်းရာတွင် အဆင်မပြေဖြစ်သွားပါသည်');
@@ -904,6 +918,82 @@ export function RomanticPublicPage() {
             >
               Close 💕
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE POLAROID SAVE TO GALLERY MODAL */}
+      {exportPreview && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setExportPreview(null)}
+        >
+          <div
+            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto bg-[#fffcf7] text-stone-800 rounded-3xl p-5 shadow-2xl border-2 border-rose-200 space-y-4 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
+                📸 ဖုန်း Gallery ထဲသိမ်းရန်
+              </span>
+              <button
+                type="button"
+                onClick={() => setExportPreview(null)}
+                aria-label="Close save modal"
+                className="w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="rounded-2xl overflow-hidden bg-stone-100 border border-rose-100 shadow-inner p-2">
+              <img
+                src={exportPreview.dataUrl}
+                alt="Your Polaroid Keepsake"
+                className="w-full max-h-[50dvh] object-contain mx-auto rounded-xl select-auto"
+              />
+            </div>
+
+            <p className="text-xs text-stone-600 leading-relaxed font-myanmar px-1">
+              ဖုန်း Gallery ထဲ တိုက်ရိုက်သိမ်းရန် <strong className="text-rose-700">ပုံကို ၂ စက္ကန့်ခန့် ဖိနှိပ်ပြီး “Save Image / Download image”</strong> ကို ရွေးပါ (သို့) အောက်ပါ ခလုတ်ကို နှိပ်ပါ 💕
+            </p>
+
+            <div className="flex flex-col gap-2.5">
+              {canShareImageFile(exportPreview.blob, exportPreview.filename) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const outcome = await shareImageFile(
+                      exportPreview.blob,
+                      exportPreview.filename,
+                      polaroid.photoTitle
+                    );
+                    if (outcome === 'shared') {
+                      setDownloadToast('Gallery ထဲသို့ သိမ်းဆည်းပြီးပါပြီ! 📸');
+                      setExportPreview(null);
+                      window.setTimeout(() => setDownloadToast(''), 3200);
+                    }
+                  }}
+                  className="w-full py-3 px-4 rounded-2xl cute-btn-primary text-sm font-bold flex items-center justify-center gap-2 cursor-pointer min-h-[46px]"
+                >
+                  <Share2 size={17} />
+                  <span>Gallery ထဲသိမ်းမယ် (Save Image) 📱</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerBlobDownload(exportPreview.blob, exportPreview.filename);
+                  setDownloadToast('ဖိုင်ဒေါင်းလုဒ် စတင်နေပါပြီ! 📥');
+                  window.setTimeout(() => setDownloadToast(''), 3200);
+                }}
+                className="w-full py-3 px-4 rounded-2xl cute-btn-secondary text-sm font-bold flex items-center justify-center gap-2 cursor-pointer min-h-[46px]"
+              >
+                <Download size={17} />
+                <span>ဖိုင်အဖြစ် ဒေါင်းလုဒ်ဆွဲမယ် (.jpg)</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

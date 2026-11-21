@@ -38,6 +38,7 @@ import {
   deleteDearCrushCmsSite
 } from '../dearcrush/dearCrushFirebase';
 import { DearCrushCmsModal } from '../dearcrush/components/DearCrushCmsModal';
+import { DearCrushMedia } from '../dearcrush/components/DearCrushMedia';
 
 function SiteList() {
   const [cmsMode, setCmsMode] = useState<'anniversary' | 'kyuu' | 'romantic' | 'dearcrush'>('anniversary');
@@ -816,11 +817,12 @@ function SiteList() {
                           {baseHost}/dearcrush/{slugOrId}
                         </span>
                       </div>
-                      <div className="w-11 h-11 rounded-2xl border border-pink-100 overflow-hidden bg-pink-50/60 p-1 shrink-0">
-                        <img
-                          src={dc.introImage || DEAR_CRUSH_ASSETS.happyPanda}
+                      <div className="w-11 h-11 rounded-2xl border border-pink-100 overflow-hidden bg-pink-50/60 p-1 shrink-0 flex items-center justify-center">
+                        <DearCrushMedia
+                          src={dc.introImage}
+                          fallbackSrc={DEAR_CRUSH_ASSETS.happyPanda}
                           alt={dc.clientName || slugOrId}
-                          className="w-full h-full object-contain"
+                          emojiClassName="text-2xl leading-none select-none"
                         />
                       </div>
                     </div>

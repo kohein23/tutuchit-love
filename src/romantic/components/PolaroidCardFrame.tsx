@@ -258,24 +258,100 @@ async function renderPolaroidCanvasFallback(
   return canvas.toDataURL('image/jpeg', 0.95);
 }
 
+function dataUrlToBlob(dataUrl: string): Blob {
+  const parts = dataUrl.split(',');
+  const mimeMatch = parts[0]?.match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const binary = atob(parts[1] || '');
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.style.display = 'none';
+  link.download = filename;
+  link.href = blobUrl;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  window.setTimeout(() => {
+    if (link.parentNode) {
+      link.parentNode.removeChild(link);
+    }
+    URL.revokeObjectURL(blobUrl);
+  }, 30000);
+}
+
+export function canShareImageFile(blob: Blob, filename: string): boolean {
+  if (typeof navigator === 'undefined' || typeof File === 'undefined') return false;
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+  try {
+    const file = new File([blob], filename, { type: 'image/jpeg' });
+    return navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+export async function shareImageFile(
+  blob: Blob,
+  filename: string,
+  title?: string
+): Promise<'shared' | 'cancelled' | 'unsupported'> {
+  if (!canShareImageFile(blob, filename)) return 'unsupported';
+  const file = new File([blob], filename, { type: 'image/jpeg' });
+  try {
+    await navigator.share({
+      files: [file],
+      title: title || 'Our Polaroid Keepsake'
+    });
+    return 'shared';
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      return 'cancelled';
+    }
+    return 'unsupported';
+  }
+}
+
+export interface PolaroidExportResult {
+  status: 'downloaded' | 'shared' | 'preview' | 'cancelled';
+  dataUrl: string;
+  blob: Blob;
+  filename: string;
+}
+
 export async function downloadPolaroidJpeg(
   cardElement: HTMLElement | null,
   polaroid: PolaroidSettings,
   boyfriendName?: string,
   girlfriendName?: string
-): Promise<void> {
+): Promise<PolaroidExportResult> {
   const safeName =
     (polaroid.photoTitle || girlfriendName || 'Keepsake')
       .replace(/[^a-zA-Z0-9_-]+/g, '_')
       .replace(/^_+|_+$/g, '') || 'Keepsake';
-  const filename = `Our_Polaroid_${safeName}.jpeg`;
+  const filename = `Our_Polaroid_${safeName}.jpg`;
+
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+    (typeof window !== 'undefined' && navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isInAppBrowser = /FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|TikTok|Viber|Telegram/i.test(ua);
 
   let dataUrl = '';
   if (cardElement) {
     try {
       dataUrl = await toJpeg(cardElement, {
-        quality: 0.95,
-        pixelRatio: 3,
+        quality: 0.94,
+        pixelRatio: isMobile ? 2 : 3,
         cacheBust: true,
         style: {
           transform: 'none',
@@ -291,10 +367,31 @@ export async function downloadPolaroidJpeg(
     dataUrl = await renderPolaroidCanvasFallback(polaroid, boyfriendName, girlfriendName);
   }
 
-  const link = document.createElement('a');
-  link.download = filename;
-  link.href = dataUrl;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const blob = dataUrlToBlob(dataUrl);
+
+  if (isMobile) {
+    // 1. Try native OS Share Sheet ("Save Image" goes directly to iOS Photos / Android Gallery)
+    if (!isInAppBrowser) {
+      const shareOutcome = await shareImageFile(blob, filename, polaroid.photoTitle);
+      if (shareOutcome === 'shared') {
+        return { status: 'shared', dataUrl, blob, filename };
+      }
+      if (shareOutcome === 'cancelled') {
+        return { status: 'cancelled', dataUrl, blob, filename };
+      }
+    }
+
+    // 2. On standard Android browsers, also trigger Blob URL download into Downloads/Gallery
+    if (!isIOS && !isInAppBrowser) {
+      triggerBlobDownload(blob, filename);
+    }
+
+    // 3. Always show mobile Save Preview Modal so users can long-press -> Save Image
+    //    or tap Share/Save with a fresh user gesture (works in Safari, Chrome, and In-App WebViews!)
+    return { status: 'preview', dataUrl, blob, filename };
+  }
+
+  // Desktop / PC: 1-click Blob URL download
+  triggerBlobDownload(blob, filename);
+  return { status: 'downloaded', dataUrl, blob, filename };
 }

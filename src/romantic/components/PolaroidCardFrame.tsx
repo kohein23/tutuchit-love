@@ -4,6 +4,7 @@ import { Heart, CalendarHeart } from 'lucide-react';
 import { PolaroidSettings, PolaroidFrameTheme } from '../../types/romantic';
 import { SAMPLE_IMAGES } from '../defaultData';
 import { CornerDoodle } from './RomanticArt';
+import { resolveRomanticMediaUrl } from '../romanticFirebase';
 
 interface PolaroidCardFrameProps {
   polaroid: PolaroidSettings;
@@ -77,7 +78,24 @@ export const PolaroidCardFrame: React.FC<PolaroidCardFrameProps> = ({
   const isKawaii = theme === 'kawaii-photobooth';
   const isHeartDoodle = !polaroid.doodle || polaroid.doodle === 'heart';
 
-  const photoSrc = polaroid.image || SAMPLE_IMAGES.polaroid;
+  const [resolvedImage, setResolvedImage] = React.useState<string>(polaroid.image || SAMPLE_IMAGES.polaroid);
+
+  React.useEffect(() => {
+    let isMounted = true;
+    const raw = polaroid.image || SAMPLE_IMAGES.polaroid;
+    if (raw.startsWith('rmedia:')) {
+      resolveRomanticMediaUrl(raw).then((fullUrl) => {
+        if (isMounted && fullUrl) {
+          setResolvedImage(fullUrl);
+        }
+      });
+    } else {
+      setResolvedImage(raw);
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, [polaroid.image]);
 
   return (
     <div
@@ -85,7 +103,7 @@ export const PolaroidCardFrame: React.FC<PolaroidCardFrameProps> = ({
       className={`relative w-full max-w-[355px] mx-auto p-4 sm:p-5 pb-6 rounded-[18px] transition-all duration-700 select-none ${style.outer}`}
     >
       {/* Top Centered Pink Washi Tape ("♥ OUR MOMENT ♥") */}
-      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#ffd1df]/95 border border-white/75 rounded-sm shadow-sm -rotate-1 pointer-events-none z-20 whitespace-nowrap">
+      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-[#ffd1df]/95 border border-white/80 rounded-sm shadow-sm -rotate-1 pointer-events-none z-20 whitespace-nowrap">
         <span className="text-[9px] font-bold tracking-[0.16em] uppercase text-[#9f1239]">
           ♥ OUR MOMENT ♥
         </span>
@@ -120,20 +138,26 @@ export const PolaroidCardFrame: React.FC<PolaroidCardFrameProps> = ({
         } ${style.innerFrame}`}
       >
         <img
-          src={photoSrc}
+          src={resolvedImage}
           alt={polaroid.photoTitle || 'Couple Keepsake'}
           crossOrigin="anonymous"
           referrerPolicy="no-referrer"
+          decoding="async"
           className={`w-full h-full object-cover transition-all duration-1000 ease-out ${
             developing ? 'blur-lg brightness-150 contrast-75 scale-105' : 'blur-0 brightness-100 contrast-100 scale-100'
           }`}
+          style={{
+            imageRendering: '-webkit-optimize-contrast',
+            WebkitBackfaceVisibility: 'hidden',
+            transform: 'translateZ(0)'
+          }}
         />
 
         {/* Subtle film gloss */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-white/10" />
 
         {/* Bottom-left dark edition pill inside photo (matching "1500 • BF EDITION") */}
-        <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 border border-white/20 backdrop-blur-xs">
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/75 border border-white/20 backdrop-blur-xs">
           <span className="block text-[9px] font-bold tracking-[0.14em] uppercase text-white/95">
             {polaroid.topTag || '1500 • BF EDITION'}
           </span>
@@ -180,18 +204,100 @@ export const PolaroidCardFrame: React.FC<PolaroidCardFrameProps> = ({
   );
 };
 
+function drawCanvasHeart(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string
+): void {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  const topCurveHeight = size * 0.3;
+  ctx.moveTo(cx, cy - size * 0.2 + topCurveHeight);
+  ctx.bezierCurveTo(
+    cx,
+    cy - size * 0.2,
+    cx - size / 2,
+    cy - size * 0.2,
+    cx - size / 2,
+    cy - size * 0.2 + topCurveHeight
+  );
+  ctx.bezierCurveTo(
+    cx - size / 2,
+    cy - size * 0.2 + (size + topCurveHeight) / 2,
+    cx,
+    cy - size * 0.2 + (size + topCurveHeight) / 2,
+    cx,
+    cy - size * 0.2 + size
+  );
+  ctx.bezierCurveTo(
+    cx,
+    cy - size * 0.2 + (size + topCurveHeight) / 2,
+    cx + size / 2,
+    cy - size * 0.2 + (size + topCurveHeight) / 2,
+    cx + size / 2,
+    cy - size * 0.2 + topCurveHeight
+  );
+  ctx.bezierCurveTo(
+    cx + size / 2,
+    cy - size * 0.2,
+    cx,
+    cy - size * 0.2,
+    cx,
+    cy - size * 0.2 + topCurveHeight
+  );
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCanvasRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill?: string,
+  stroke?: string,
+  lineWidth = 1
+): void {
+  ctx.save();
+  ctx.beginPath();
+  if (typeof (ctx as any).roundRect === 'function') {
+    (ctx as any).roundRect(x, y, w, h, r);
+  } else {
+    ctx.rect(x, y, w, h);
+  }
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 async function renderPolaroidCanvasFallback(
   polaroid: PolaroidSettings,
   boyfriendName?: string,
   girlfriendName?: string
 ): Promise<string> {
-  const width = 1200;
-  const height = 1500;
+  const width = 1500;
+  const height = 1900;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unsupported');
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   const theme = polaroid.frameTheme || 'classic-polaroid';
   const bgMap: Record<PolaroidFrameTheme, string> = {
@@ -209,15 +315,28 @@ async function renderPolaroidCanvasFallback(
     'kawaii-photobooth': '#be185d'
   };
 
+  // Base background
   ctx.fillStyle = bgMap[theme] || '#ffffff';
   ctx.fillRect(0, 0, width, height);
 
-  const pad = 80;
-  const boxTop = 95;
-  const boxSize = width - pad * 2;
+  // Outer border
+  ctx.strokeStyle = theme === 'cinema-film' ? '#27272a' : '#e7e5e4';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, width - 4, height - 4);
 
-  ctx.fillStyle = '#1c1917';
-  ctx.fillRect(pad, boxTop, boxSize, boxSize);
+  const pad = 110;
+  const boxTop = 130;
+  const boxSize = width - pad * 2; // 1280x1280
+
+  // Photo frame backing
+  drawCanvasRoundRect(ctx, pad, boxTop, boxSize, boxSize, 28, '#18181b');
+
+  // Load and draw photo
+  let photoSource = polaroid.image || SAMPLE_IMAGES.polaroid;
+  if (photoSource.startsWith('rmedia:')) {
+    const resolved = await resolveRomanticMediaUrl(photoSource);
+    if (resolved) photoSource = resolved;
+  }
 
   await new Promise<void>((resolve) => {
     const img = new Image();
@@ -230,32 +349,88 @@ async function renderPolaroidCanvasFallback(
       const dy = boxTop + (boxSize - dh) / 2;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(pad, boxTop, boxSize, boxSize);
+      if (typeof (ctx as any).roundRect === 'function') {
+        (ctx as any).roundRect(pad, boxTop, boxSize, boxSize, 24);
+      } else {
+        ctx.rect(pad, boxTop, boxSize, boxSize);
+      }
       ctx.clip();
       ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
       resolve();
     };
     img.onerror = () => resolve();
-    img.src = polaroid.image || SAMPLE_IMAGES.polaroid;
+    img.src = photoSource;
   });
 
-  ctx.fillStyle = inkMap[theme] || '#1c1917';
-  ctx.font = 'italic bold 54px Georgia, serif';
+  // Photo inner edition tag (bottom-left "1500 • BF EDITION")
+  const editionTag = polaroid.topTag || '1500 • BF EDITION';
+  ctx.font = 'bold 22px sans-serif';
+  const tagWidth = ctx.measureText(editionTag).width + 36;
+  drawCanvasRoundRect(ctx, pad + 32, boxTop + boxSize - 68, tagWidth, 42, 21, 'rgba(0,0,0,0.76)', 'rgba(255,255,255,0.3)', 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.fillText(editionTag, pad + 50, boxTop + boxSize - 39);
+
+  // Top Washi Tape ("♥ OUR MOMENT ♥")
+  ctx.save();
+  ctx.translate(width / 2, 72);
+  ctx.rotate(-0.02);
+  drawCanvasRoundRect(ctx, -140, -22, 280, 46, 6, '#ffd1df', '#ffffff', 3);
+  ctx.fillStyle = '#9f1239';
+  ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(polaroid.photoTitle || 'Forever with you ♥', width / 2, 1235, width - 140);
+  ctx.fillText('♥ OUR MOMENT ♥', 0, 8);
+  ctx.restore();
 
-  ctx.fillStyle = theme === 'cinema-film' ? '#fcd34d' : '#be123c';
+  // Top-Right Floating Heart Badge
+  const badgeCx = width - pad + 15;
+  const badgeCy = boxTop - 15;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(badgeCx, badgeCy, 40, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff2a70';
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+  drawCanvasHeart(ctx, badgeCx, badgeCy + 2, 34, '#ffffff');
+  ctx.restore();
+
+  // Photo Title (Caption)
+  ctx.fillStyle = inkMap[theme] || '#1c1917';
+  ctx.font = 'italic bold 64px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(polaroid.photoTitle || 'Forever with you ♥', width / 2, 1530, width - 160);
+
+  // Date and Location pill
+  const dateStr = polaroid.dateLabel || '2023-10-03';
+  const locStr = polaroid.locationLabel ? ` · ${polaroid.locationLabel}` : '';
+  const pillText = `♥  ${dateStr}${locStr}`;
   ctx.font = 'bold 30px sans-serif';
-  const metaLine = [polaroid.dateLabel, polaroid.locationLabel].filter(Boolean).join('  ·  ');
-  ctx.fillText(metaLine, width / 2, 1315, width - 160);
+  const pillW = Math.min(width - 240, ctx.measureText(pillText).width + 50);
+  drawCanvasRoundRect(
+    ctx,
+    (width - pillW) / 2,
+    1590,
+    pillW,
+    52,
+    26,
+    theme === 'cinema-film' ? '#27272a' : '#fff1f2',
+    theme === 'cinema-film' ? '#52525b' : '#fecdd3',
+    2
+  );
+  ctx.fillStyle = theme === 'cinema-film' ? '#fde68a' : '#be123c';
+  ctx.textAlign = 'center';
+  ctx.fillText(pillText, width / 2, 1626, pillW - 20);
 
+  // Myanmar love note or couple names
   ctx.fillStyle = theme === 'cinema-film' ? '#a1a1aa' : '#78716c';
-  ctx.font = '26px "Noto Sans Myanmar", sans-serif';
+  ctx.font = '28px "Noto Sans Myanmar", -apple-system, sans-serif';
   const noteText = (polaroid.loveNote || `${boyfriendName || ''} ♥ ${girlfriendName || ''}`).replace(/\n/g, ' ');
-  ctx.fillText(noteText.slice(0, 75), width / 2, 1390, width - 160);
+  ctx.fillText(noteText.slice(0, 85), width / 2, 1720, width - 180);
 
-  return canvas.toDataURL('image/jpeg', 0.95);
+  return canvas.toDataURL('image/jpeg', 0.96);
 }
 
 function dataUrlToBlob(dataUrl: string): Blob {
@@ -346,12 +521,22 @@ export async function downloadPolaroidJpeg(
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isInAppBrowser = /FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|TikTok|Viber|Telegram/i.test(ua);
 
+  // If polaroid image is stored via rmedia chunks, resolve before export
+  let resolvedPolaroid = polaroid;
+  if (polaroid.image?.startsWith('rmedia:')) {
+    const resolvedUrl = await resolveRomanticMediaUrl(polaroid.image);
+    if (resolvedUrl) {
+      resolvedPolaroid = { ...polaroid, image: resolvedUrl };
+    }
+  }
+
   let dataUrl = '';
   if (cardElement) {
     try {
+      // High pixelRatio creates crystal clear HD output (up to 1420px wide) without blur
       dataUrl = await toJpeg(cardElement, {
-        quality: 0.94,
-        pixelRatio: isMobile ? 2 : 3,
+        quality: 0.96,
+        pixelRatio: isMobile ? 3.5 : 4,
         cacheBust: true,
         style: {
           transform: 'none',
@@ -359,12 +544,12 @@ export async function downloadPolaroidJpeg(
         }
       });
     } catch (err) {
-      console.warn('html-to-image export failed, using 1200x1500 canvas fallback:', err);
+      console.warn('html-to-image export failed, using 1500x1900 canvas fallback:', err);
     }
   }
 
   if (!dataUrl || dataUrl.length < 2000) {
-    dataUrl = await renderPolaroidCanvasFallback(polaroid, boyfriendName, girlfriendName);
+    dataUrl = await renderPolaroidCanvasFallback(resolvedPolaroid, boyfriendName, girlfriendName);
   }
 
   const blob = dataUrlToBlob(dataUrl);
@@ -395,3 +580,4 @@ export async function downloadPolaroidJpeg(
   triggerBlobDownload(blob, filename);
   return { status: 'downloaded', dataUrl, blob, filename };
 }
+

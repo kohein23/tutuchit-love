@@ -18,7 +18,7 @@ import {
   X
 } from 'lucide-react';
 import { MiniSite, MemoryItem } from '../types/romantic';
-import { subscribeRomanticSite } from './romanticFirebase';
+import { subscribeRomanticSite, resolveRomanticMediaUrl } from './romanticFirebase';
 import { SAMPLE_IMAGES } from './defaultData';
 import { soundController } from './soundController';
 import { BlueRibbonBow, CuteTeddyBear, GoldenSatinBow } from './components/RomanticArt';
@@ -30,6 +30,45 @@ import {
   shareImageFile,
   triggerBlobDownload
 } from './components/PolaroidCardFrame';
+
+const RomanticAsyncImage: React.FC<{
+  src?: string;
+  fallback?: string;
+  alt?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({ src, fallback, alt = '', className = '', style }) => {
+  const [resolved, setResolved] = useState<string>(src || fallback || '');
+
+  useEffect(() => {
+    let active = true;
+    const raw = src || fallback || '';
+    if (raw.startsWith('rmedia:')) {
+      resolveRomanticMediaUrl(raw).then((full) => {
+        if (active && full) setResolved(full);
+      });
+    } else {
+      setResolved(raw);
+    }
+    return () => {
+      active = false;
+    };
+  }, [src, fallback]);
+
+  return (
+    <img
+      src={resolved}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      decoding="async"
+      className={className}
+      style={{
+        imageRendering: '-webkit-optimize-contrast',
+        ...style
+      }}
+    />
+  );
+};
 
 const FLOATING_ACCENTS = [
   { char: '♥', left: '2%', top: '4%', size: 'text-base', delay: '0s', opacity: 'opacity-15' },
@@ -379,10 +418,10 @@ export function RomanticPublicPage() {
                 </div>
 
                 <div className="w-full aspect-[4/4.2] rounded-lg overflow-hidden bg-stone-900 border border-stone-200">
-                  <img
-                    src={settings.lockscreenImage || SAMPLE_IMAGES.lockscreen}
+                  <RomanticAsyncImage
+                    src={settings.lockscreenImage}
+                    fallback={SAMPLE_IMAGES.lockscreen}
                     alt="My Favorite Person"
-                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -711,10 +750,10 @@ export function RomanticPublicPage() {
                       )}
 
                       <div className="w-full aspect-[4/3.4] rounded-xl overflow-hidden bg-stone-100 border border-stone-200">
-                        <img
-                          src={item.image || SAMPLE_IMAGES.memory1}
+                        <RomanticAsyncImage
+                          src={item.image}
+                          fallback={SAMPLE_IMAGES.memory1}
                           alt={item.title}
-                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
@@ -894,10 +933,10 @@ export function RomanticPublicPage() {
             </div>
 
             <div className="w-full aspect-[4/3.6] rounded-2xl overflow-hidden bg-stone-100 border border-stone-200">
-              <img
-                src={activeMemory.image || SAMPLE_IMAGES.memory1}
+              <RomanticAsyncImage
+                src={activeMemory.image}
+                fallback={SAMPLE_IMAGES.memory1}
                 alt={activeMemory.title}
-                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             </div>

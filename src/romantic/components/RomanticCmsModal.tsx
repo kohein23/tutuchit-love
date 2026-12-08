@@ -18,8 +18,49 @@ import {
   ROMANTIC_THEME_OPTIONS,
   SAMPLE_IMAGES
 } from '../defaultData';
-import { normalizeRomanticSiteId } from '../romanticFirebase';
-import { compressAndReadFileAsDataUrl } from '../../utils/cmsHelpers';
+import {
+  normalizeRomanticSiteId,
+  readHighResRomanticImageFile,
+  resolveRomanticMediaUrl
+} from '../romanticFirebase';
+
+const RomanticImageThumbnail: React.FC<{
+  image?: string;
+  fallback: string;
+  alt: string;
+  className?: string;
+}> = ({
+  image,
+  fallback,
+  alt,
+  className = 'w-24 h-24 object-cover rounded-xl border border-rose-200 bg-white shrink-0'
+}) => {
+  const [src, setSrc] = useState(image || fallback);
+
+  useEffect(() => {
+    let active = true;
+    const raw = image || fallback;
+    if (raw.startsWith('rmedia:')) {
+      resolveRomanticMediaUrl(raw).then((resolved) => {
+        if (active && resolved) setSrc(resolved);
+      });
+    } else {
+      setSrc(raw);
+    }
+    return () => {
+      active = false;
+    };
+  }, [image, fallback]);
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      style={{ imageRendering: '-webkit-optimize-contrast' }}
+    />
+  );
+};
 
 interface RomanticCmsModalProps {
   isOpen: boolean;
@@ -69,11 +110,12 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
   const handleImageUpload = async (
     file: File | undefined,
     onDone: (dataUrl: string) => void,
-    maxDim = 720
+    maxDim = 1200,
+    quality = 0.90
   ) => {
     if (!file) return;
     try {
-      const dataUrl = await compressAndReadFileAsDataUrl(file, maxDim, maxDim, 0.8);
+      const dataUrl = await readHighResRomanticImageFile(file, maxDim, quality);
       onDone(dataUrl);
     } catch (err) {
       console.error('Image upload error:', err);
@@ -452,8 +494,9 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
                   Lockscreen Polaroid ပုံ
                 </label>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <img
-                    src={form.settings.lockscreenImage || SAMPLE_IMAGES.lockscreen}
+                  <RomanticImageThumbnail
+                    image={form.settings.lockscreenImage}
+                    fallback={SAMPLE_IMAGES.lockscreen}
                     alt="Lockscreen preview"
                     className="w-24 h-28 object-cover rounded-xl border border-rose-200 bg-white shrink-0"
                   />
@@ -466,11 +509,15 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
                         accept="image/*"
                         className="hidden"
                         onChange={(e) =>
-                          handleImageUpload(e.target.files?.[0], (url) =>
-                            setForm((prev) => ({
-                              ...prev,
-                              settings: { ...prev.settings, lockscreenImage: url }
-                            }))
+                          handleImageUpload(
+                            e.target.files?.[0],
+                            (url) =>
+                              setForm((prev) => ({
+                                ...prev,
+                                settings: { ...prev.settings, lockscreenImage: url }
+                              })),
+                            1200,
+                            0.90
                           )
                         }
                       />
@@ -603,8 +650,9 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <img
-                        src={mem.image || SAMPLE_IMAGES.memory1}
+                      <RomanticImageThumbnail
+                        image={mem.image}
+                        fallback={SAMPLE_IMAGES.memory1}
                         alt={mem.title}
                         className="w-16 h-16 rounded-xl object-cover border border-gray-200 bg-white shrink-0"
                       />
@@ -617,8 +665,12 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
                             accept="image/*"
                             className="hidden"
                             onChange={(e) =>
-                              handleImageUpload(e.target.files?.[0], (url) =>
-                                updateMemory(idx, { image: url })
+                              handleImageUpload(
+                                e.target.files?.[0],
+                                (url) =>
+                                  updateMemory(idx, { image: url }),
+                                1080,
+                                0.88
                               )
                             }
                           />
@@ -748,25 +800,30 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
               </div>
 
               <div className="p-4 rounded-2xl bg-rose-50/60 border border-rose-100 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <img
-                  src={form.polaroid.image || SAMPLE_IMAGES.polaroid}
+                <RomanticImageThumbnail
+                  image={form.polaroid.image}
+                  fallback={SAMPLE_IMAGES.polaroid}
                   alt="Polaroid preview"
                   className="w-24 h-24 object-cover rounded-xl border border-rose-200 bg-white shrink-0"
                 />
                 <div className="flex-1 w-full space-y-2">
                   <label className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-800 cursor-pointer">
                     <Upload size={14} />
-                    <span>Polaroid ပုံ Upload တင်မည်</span>
+                    <span>Polaroid ပုံ Upload တင်မည် (HD/Original)</span>
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
                       onChange={(e) =>
-                        handleImageUpload(e.target.files?.[0], (url) =>
-                          setForm((prev) => ({
-                            ...prev,
-                            polaroid: { ...prev.polaroid, image: url }
-                          }))
+                        handleImageUpload(
+                          e.target.files?.[0],
+                          (url) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              polaroid: { ...prev.polaroid, image: url }
+                            })),
+                          1600,
+                          0.92
                         )
                       }
                     />

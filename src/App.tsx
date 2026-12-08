@@ -22,6 +22,7 @@ import { KyuuPublicPage } from './kyuu/KyuuPublicPage';
 import { RomanticPublicPage } from './romantic/RomanticPublicPage';
 import { DearCrushPublicPage } from './dearcrush/DearCrushPublicPage';
 import { RoAnniversaryPublicPage } from './roanniversary/RoAnniversaryPublicPage';
+import { ChristmasPublicPage } from './christmas/ChristmasPublicPage';
 
 function PublicApp() {
   const { siteId } = useParams();
@@ -153,6 +154,10 @@ export default function App() {
         <Route path="/ro-anniversary/:siteId" element={<RoAnniversaryPublicPage />} />
         <Route path="/roanniversary" element={<RoAnniversaryPublicPage />} />
         <Route path="/roanniversary/:siteId" element={<RoAnniversaryPublicPage />} />
+
+        {/* Christmas Special Holiday Interactive Routes */}
+        <Route path="/christmas" element={<ChristmasPublicPage />} />
+        <Route path="/christmas/:siteId" element={<ChristmasPublicPage />} />
 
         {/* Legacy /v/:siteId/* route support */}
         <Route path="/v/:siteId/*" element={<PublicApp />} />

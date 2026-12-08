@@ -5,6 +5,7 @@ import {
   collection,
   doc,
   getDocs,
+  getDoc,
   setDoc,
   deleteDoc,
   onSnapshot,
@@ -18,6 +19,139 @@ import { compressDataUrl } from '../utils/cmsHelpers';
 export const ROMANTIC_PRIMARY_COLLECTION = 'romantic_websites';
 export const ROMANTIC_LEGACY_COLLECTION = 'websites';
 export const ROMANTIC_CACHE_KEY = 'bf_app_mini_sites_v1';
+export const ROMANTIC_MEDIA_COLLECTION = 'romantic_media';
+
+const INLINE_SAFE_LIMIT = 180 * 1024; // 180KB safe limit for inline firestore document fields
+const MEDIA_CHUNK_SIZE = 220 * 1024; // 220KB chunk size
+const romanticMediaCache = new Map<string, string>();
+
+/**
+ * Stores large data URLs in chunked Firestore docs (`romantic_media/{id}/chunks/{i}`)
+ * so the site document never exceeds Firestore's 1MB limit while maintaining pristine HD quality.
+ */
+export async function storeRomanticMediaIfLarge(value: string): Promise<string> {
+  if (!value || !value.startsWith('data:') || value.length <= INLINE_SAFE_LIMIT) {
+    return value;
+  }
+
+  const mediaId = `rm_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const totalChunks = Math.ceil(value.length / MEDIA_CHUNK_SIZE);
+
+  try {
+    await setDoc(doc(db, ROMANTIC_MEDIA_COLLECTION, mediaId), {
+      id: mediaId,
+      totalChunks,
+      createdAt: new Date().toISOString()
+    });
+
+    for (let i = 0; i < totalChunks; i++) {
+      const chunkStr = value.slice(i * MEDIA_CHUNK_SIZE, (i + 1) * MEDIA_CHUNK_SIZE);
+      await setDoc(doc(db, ROMANTIC_MEDIA_COLLECTION, mediaId, 'chunks', String(i)), {
+        index: i,
+        data: chunkStr
+      });
+    }
+
+    const refStr = `rmedia:${mediaId}:${totalChunks}`;
+    romanticMediaCache.set(refStr, value);
+    return refStr;
+  } catch (err) {
+    console.warn('Failed to chunk Romantic media into Firestore, using inline fallback:', err);
+    return value;
+  }
+}
+
+export async function resolveRomanticMediaUrl(value?: string): Promise<string> {
+  if (!value) return '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+
+  if (!trimmed.startsWith('rmedia:')) {
+    return trimmed;
+  }
+
+  if (romanticMediaCache.has(trimmed)) {
+    return romanticMediaCache.get(trimmed)!;
+  }
+
+  const parts = trimmed.split(':');
+  const mediaId = parts[1];
+  const totalChunks = Math.max(1, parseInt(parts[2] || '1', 10) || 1);
+  if (!mediaId) return '';
+
+  try {
+    const chunks: string[] = [];
+    for (let i = 0; i < totalChunks; i++) {
+      const snap = await getDoc(doc(db, ROMANTIC_MEDIA_COLLECTION, mediaId, 'chunks', String(i)));
+      if (!snap.exists()) return '';
+      const d = snap.data();
+      chunks.push(String(d.data || ''));
+    }
+    const combined = chunks.join('');
+    if (combined) {
+      romanticMediaCache.set(trimmed, combined);
+    }
+    return combined;
+  } catch (err) {
+    console.warn('Failed to resolve Romantic chunked media:', err);
+    return '';
+  }
+}
+
+/**
+ * Reads a user-uploaded image file with high-definition boundaries (up to 1600px, 0.92 quality)
+ * to prevent pixelation and softness on Retina/OLED devices and physical photo prints.
+ */
+export function readHighResRomanticImageFile(
+  file: File,
+  maxDim = 1600,
+  quality = 0.92
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const rawData = e.target?.result as string;
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawData);
+          return;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const fileType = (file.type || '').toLowerCase();
+        const isPng = fileType === 'image/png' || file.name.toLowerCase().endsWith('.png');
+        const exportMime = isPng ? 'image/png' : 'image/jpeg';
+        const dataUrl = canvas.toDataURL(exportMime, quality);
+        resolve(dataUrl);
+      };
+      img.onerror = () => resolve(rawData);
+      img.src = rawData;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 const tutuchitConfig = {
   apiKey: 'AIzaSyAqN-_Rjk7QCRr5N7_JblYaAxyJhG-KGmI',
@@ -261,16 +395,34 @@ export async function saveRomanticCmsSite(site: MiniSite): Promise<void> {
   const docKey = normalizeRomanticSiteId(site.id || site.slug || 'couple');
   const now = new Date().toISOString();
 
-  const [lockImg, polaroidImg, compressedMemories] = await Promise.all([
-    compressDataUrl(site.settings?.lockscreenImage || '', 560, 0.76),
-    compressDataUrl(site.polaroid?.image || '', 600, 0.76),
-    Promise.all(
-      (site.memories || []).map(async (m) => ({
+  // 1. Polaroid Image: retain high definition up to 1600px with 0.92 quality, and store via chunks if large
+  let rawPolaroid = site.polaroid?.image || '';
+  if (rawPolaroid.startsWith('data:image/')) {
+    rawPolaroid = await compressDataUrl(rawPolaroid, 1600, 0.92);
+  }
+  const chunkedPolaroid = await storeRomanticMediaIfLarge(rawPolaroid);
+
+  // 2. Lockscreen Image: keep crisp (up to 1080px, 0.88 quality)
+  let rawLock = site.settings?.lockscreenImage || '';
+  if (rawLock.startsWith('data:image/')) {
+    rawLock = await compressDataUrl(rawLock, 1080, 0.88);
+  }
+  const chunkedLock = await storeRomanticMediaIfLarge(rawLock);
+
+  // 3. Memories Images: keep crisp (up to 800px, 0.82 quality)
+  const compressedMemories = await Promise.all(
+    (site.memories || []).map(async (m) => {
+      let memImg = m.image || '';
+      if (memImg.startsWith('data:image/')) {
+        memImg = await compressDataUrl(memImg, 800, 0.82);
+      }
+      const chunkedMem = await storeRomanticMediaIfLarge(memImg);
+      return {
         ...m,
-        image: await compressDataUrl(m.image || '', 520, 0.75)
-      }))
-    )
-  ]);
+        image: chunkedMem
+      };
+    })
+  );
 
   const rawPayload: MiniSite = {
     ...site,
@@ -280,11 +432,11 @@ export async function saveRomanticCmsSite(site: MiniSite): Promise<void> {
     updatedAt: now,
     settings: {
       ...site.settings,
-      lockscreenImage: lockImg
+      lockscreenImage: chunkedLock
     },
     polaroid: {
       ...site.polaroid,
-      image: polaroidImg
+      image: chunkedPolaroid
     },
     memories: compressedMemories
   };

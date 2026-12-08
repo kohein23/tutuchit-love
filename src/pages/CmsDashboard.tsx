@@ -526,7 +526,7 @@ function SiteList() {
       key: 'anniversary',
       name: 'Anniversary',
       title: 'စုံတွဲများစာရင်း (Couple Projects)',
-      subtitle: 'Anniversary စုံတွဲပရောဂျက် အားလုံးကို စီမံခန့်ခွဲနိုင်သည့် စနစ်',
+      subtitle: '',
       createLabel: 'စုံတွဲအသစ် ဖန်တီးမည်',
       count: sites.length,
       icon: <Heart size={16} />,

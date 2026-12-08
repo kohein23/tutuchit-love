@@ -297,25 +297,25 @@ export const ChristmasPublicPage: React.FC = () => {
                   ★ SPECIAL HOLIDAY PRESENT ★
                 </span>
 
-                {/* Main Title: ALL I WANT for Christmas */}
+                {/* Main Title: ALL I WANT for Christmas is YOU */}
                 <h1
-                  className="text-3xl xs:text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-[#991b1b] tracking-tight leading-[1.08] drop-shadow-xs"
+                  className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#991b1b] tracking-tight leading-[1.12] drop-shadow-xs"
                   style={{ fontFamily: 'Georgia, serif' }}
                 >
                   ALL I WANT
                   <br />
                   <span
-                    className="italic font-normal text-rose-700 text-2xl xs:text-3xl sm:text-4xl lg:text-5xl block mt-1"
+                    className="italic font-normal text-rose-700 text-xl xs:text-2xl sm:text-3xl lg:text-4xl block my-1"
                     style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                   >
-                    for Christmas
+                    for Christmas is
+                  </span>
+                  <span className="text-3xl xs:text-5xl sm:text-6xl lg:text-7xl font-black text-[#991b1b] tracking-wider block mt-1 drop-shadow-sm">
+                    YOU ♥
                   </span>
                 </h1>
 
-                {/* Subtitle */}
-                <p className="text-xs sm:text-sm text-stone-600 font-medium max-w-xs mx-auto pt-0.5 leading-relaxed font-myanmar">
-                  {site.settings.coverSubtitle || 'I created you a website for Christmas 🎄✨'}
-                </p>
+
 
                 {/* Couple Names */}
                 <div className="pt-1.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-[#b45309]">

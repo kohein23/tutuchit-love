@@ -24,6 +24,7 @@ import {
   Send,
   Mail,
   Trees,
+  Cake,
   AlertTriangle,
   X,
   KeyRound
@@ -75,8 +76,17 @@ import {
   deleteChristmasCmsSite
 } from '../christmas/christmasFirebase';
 import { ChristmasCmsModal } from '../christmas/components/ChristmasCmsModal';
+import { HappyBirthdaySite } from '../happybirthday/types';
+import { DEFAULT_HAPPY_BIRTHDAY_SITE, HB_DEFAULT_ASSETS } from '../happybirthday/defaultData';
+import {
+  fetchHappyBirthdayCmsSites,
+  saveHappyBirthdayCmsSite,
+  deleteHappyBirthdayCmsSite
+} from '../happybirthday/happyBirthdayFirebase';
+import { HappyBirthdayCmsModal } from '../happybirthday/components/HappyBirthdayCmsModal';
+import { HappyBirthdayMedia } from '../happybirthday/components/HappyBirthdayMedia';
 
-type CmsMode = 'anniversary' | 'kyuu' | 'romantic' | 'dearcrush' | 'roanniversary' | 'christmas';
+type CmsMode = 'anniversary' | 'kyuu' | 'romantic' | 'dearcrush' | 'roanniversary' | 'christmas' | 'happybirthday';
 
 function DeleteConfirmDialog({
   title,
@@ -136,10 +146,17 @@ function SiteList() {
   const [dearCrushSites, setDearCrushSites] = useState<DearCrushSite[]>([]);
   const [roAnniversarySites, setRoAnniversarySites] = useState<RoAnniversarySite[]>([]);
   const [christmasSites, setChristmasSites] = useState<ChristmasSite[]>([]);
+  const [happyBirthdaySites, setHappyBirthdaySites] = useState<HappyBirthdaySite[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
+
+  // Happy Birthday Modal & Delete state
+  const [isHappyBirthdayModalOpen, setIsHappyBirthdayModalOpen] = useState(false);
+  const [editingHappyBirthday, setEditingHappyBirthday] = useState<HappyBirthdaySite | null>(null);
+  const [isNewHappyBirthday, setIsNewHappyBirthday] = useState(false);
+  const [happyBirthdayToDelete, setHappyBirthdayToDelete] = useState<HappyBirthdaySite | null>(null);
 
   // Christmas Modal & Delete state
   const [isChristmasModalOpen, setIsChristmasModalOpen] = useState(false);
@@ -183,13 +200,14 @@ function SiteList() {
   const loadSites = async () => {
     try {
       setLoading(true);
-      const [snap, kyuuList, romanticList, dearCrushList, roAnniList, xmasList] = await Promise.all([
+      const [snap, kyuuList, romanticList, dearCrushList, roAnniList, xmasList, hbList] = await Promise.all([
         getDocs(collection(db, 'sites')),
         fetchKyuuCmsProjects(),
         fetchRomanticCmsSites(),
         fetchDearCrushCmsSites(),
         fetchRoAnniversaryCmsSites(),
-        fetchChristmasCmsSites()
+        fetchChristmasCmsSites(),
+        fetchHappyBirthdayCmsSites()
       ]);
       const list: SiteData[] = snap.docs.map(d => {
         const data = d.data();
@@ -206,6 +224,7 @@ function SiteList() {
       setDearCrushSites(dearCrushList);
       setRoAnniversarySites(roAnniList);
       setChristmasSites(xmasList);
+      setHappyBirthdaySites(hbList);
     } catch (err) {
       console.error('Failed to load sites:', err);
     } finally {
@@ -288,6 +307,20 @@ function SiteList() {
       setIsChristmasModalOpen(true);
       return;
     }
+    if (cmsMode === 'happybirthday') {
+      setEditingHappyBirthday({
+        ...JSON.parse(JSON.stringify(DEFAULT_HAPPY_BIRTHDAY_SITE)),
+        id: '',
+        slug: '',
+        clientName: '',
+        clientPhone: '',
+        priceNote: '',
+        createdAt: new Date().toISOString()
+      });
+      setIsNewHappyBirthday(true);
+      setIsHappyBirthdayModalOpen(true);
+      return;
+    }
     setEditingSite({
       ...defaultSiteData,
       id: '',
@@ -324,6 +357,28 @@ function SiteList() {
   const handleSaveChristmas = async (site: ChristmasSite) => {
     await saveChristmasCmsSite(site);
     await loadSites();
+  };
+
+  const handleSaveHappyBirthday = async (site: HappyBirthdaySite) => {
+    await saveHappyBirthdayCmsSite(site);
+    await loadSites();
+  };
+
+  const handleDeleteHappyBirthdayConfirm = async () => {
+    if (!happyBirthdayToDelete) return;
+    try {
+      setIsDeleting(true);
+      if (happyBirthdayToDelete.musicUrl) {
+        deleteAudioFromFirestore(happyBirthdayToDelete.musicUrl).catch(console.warn);
+      }
+      await deleteHappyBirthdayCmsSite(happyBirthdayToDelete.id);
+      setHappyBirthdaySites(prev => prev.filter(hb => hb.id !== happyBirthdayToDelete.id));
+      setHappyBirthdayToDelete(null);
+    } catch (err: any) {
+      console.error('Failed to delete Happy Birthday site:', err);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleDeleteChristmasConfirm = async () => {
@@ -510,6 +565,17 @@ function SiteList() {
     );
   });
 
+  const filteredHappyBirthdaySites = happyBirthdaySites.filter(hb => {
+    if (!query) return true;
+    return (
+      (hb.clientName || '').toLowerCase().includes(query) ||
+      (hb.clientPhone || '').includes(query) ||
+      (hb.slug || '').toLowerCase().includes(query) ||
+      (hb.id || '').toLowerCase().includes(query) ||
+      (hb.introTitle || '').toLowerCase().includes(query)
+    );
+  });
+
   const templateConfigs: {
     key: CmsMode;
     name: string;
@@ -593,6 +659,18 @@ function SiteList() {
       accentBg: 'bg-[#15803d]',
       accentHover: 'hover:bg-[#166534]',
       routePattern: '/christmas/:slug'
+    },
+    {
+      key: 'happybirthday',
+      name: 'Happy Birthday',
+      title: 'Happy Birthday (မွေးနေ့ Memo)',
+      subtitle: 'Washi Pink Card · Birthday Melody · Interactive Cake · Love Letter · Memory Photos',
+      createLabel: 'Happy Birthday အသစ် ဖန်တီးမည်',
+      count: happyBirthdaySites.length,
+      icon: <Cake size={16} />,
+      accentBg: 'bg-[#e11d48]',
+      accentHover: 'hover:bg-[#be123c]',
+      routePattern: '/happy-birthday/:slug'
     }
   ];
 
@@ -603,7 +681,8 @@ function SiteList() {
     romanticSites.length +
     dearCrushSites.length +
     roAnniversarySites.length +
-    christmasSites.length;
+    christmasSites.length +
+    happyBirthdaySites.length;
 
   const activeFilteredCount =
     cmsMode === 'anniversary'
@@ -616,7 +695,9 @@ function SiteList() {
       ? filteredDearCrush.length
       : cmsMode === 'roanniversary'
       ? filteredRoAnni.length
-      : filteredChristmasSites.length;
+      : cmsMode === 'christmas'
+      ? filteredChristmasSites.length
+      : filteredHappyBirthdaySites.length;
 
   return (
     <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
@@ -1745,6 +1826,199 @@ function SiteList() {
                 );
               })}
             </div>
+          ) : cmsMode === 'happybirthday' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {/* Default Happy Birthday Demo Card */}
+              {!happyBirthdaySites.some(hb => hb.id === 'default' || hb.slug === 'default') && (
+                <div className="bg-slate-50/70 rounded-2xl p-5 border border-dashed border-slate-300 flex flex-col justify-between space-y-4 hover:border-rose-300 transition-colors">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+                      <span className="font-semibold text-[#e11d48]">Default Demo</span>
+                      <span className="font-mono truncate">/happy-birthday/default</span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      မူလ စံပြ Happy Birthday Memo
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                      Washi Pink Card · Birthday Melody · Interactive Cake · Love Letter · Memory Photos
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between bg-white rounded-xl px-3 py-2 text-xs border border-slate-200/80">
+                      <span className="font-mono text-slate-600 select-all truncate mr-2">
+                        {baseOrigin}/happy-birthday/default
+                      </span>
+                      <button
+                        onClick={() => handleCopyLink('happy-birthday/default')}
+                        className="text-slate-400 hover:text-slate-900 p-1 shrink-0 cursor-pointer"
+                        title="Copy Link"
+                      >
+                        {copiedId === 'happy-birthday/default' ? (
+                          <Check size={14} className="text-emerald-600" />
+                        ) : (
+                          <Copy size={14} />
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                      <button
+                        onClick={() => {
+                          setEditingHappyBirthday({
+                            ...JSON.parse(JSON.stringify(DEFAULT_HAPPY_BIRTHDAY_SITE)),
+                            id: 'default',
+                            slug: 'default'
+                          });
+                          setIsNewHappyBirthday(false);
+                          setIsHappyBirthdayModalOpen(true);
+                        }}
+                        className="flex-1 py-2 px-3 bg-white hover:bg-slate-900 hover:text-white text-slate-800 border border-slate-200 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Edit3 size={14} />
+                        <span>ပြင်ဆင်မည်</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewTarget({
+                            title: 'မူလ စံပြ Happy Birthday Memo',
+                            path: '/happy-birthday/default',
+                            publicUrl: `${baseOrigin}/happy-birthday/default`
+                          })
+                        }
+                        className="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        title="CMS ထဲတွင် ကြည့်မည်"
+                      >
+                        <Eye size={14} />
+                        <span>ကြည့်မည်</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {filteredHappyBirthdaySites.map((hb) => {
+                const slugOrId = hb.slug || hb.id;
+                const publicUrl = `${baseOrigin}/happy-birthday/${slugOrId}`;
+                const localPreviewUrl = `/happy-birthday/${slugOrId}`;
+                const isCopied = copiedId === `happy-birthday/${slugOrId}`;
+
+                return (
+                  <div
+                    key={hb.id}
+                    className="bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="min-w-0">
+                          <h3 className="text-base font-bold text-slate-900 group-hover:text-[#e11d48] transition-colors leading-snug truncate">
+                            {hb.clientName || slugOrId}
+                          </h3>
+                          <p className="text-xs font-mono text-slate-500 mt-0.5 truncate">
+                            {baseHost}/happy-birthday/{slugOrId}
+                          </p>
+                        </div>
+                        <div className="w-11 h-11 rounded-xl border border-rose-100 overflow-hidden bg-rose-50/60 shrink-0 flex items-center justify-center p-1">
+                          <HappyBirthdayMedia
+                            src={hb.introStickerUrl || HB_DEFAULT_ASSETS.introHug}
+                            fallbackSrc={HB_DEFAULT_ASSETS.introHug}
+                            alt={hb.clientName || slugOrId}
+                            className="w-full h-full object-contain"
+                            emojiClassName="text-2xl leading-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs text-slate-500 pt-3 border-t border-slate-100">
+                        <div className="text-slate-700 font-medium truncate">
+                          {hb.introTitle || 'Hello မမရေ 💕'}
+                        </div>
+                        {hb.createdAt && (
+                          <div className="flex items-center gap-1.5 tabular-nums">
+                            <Calendar size={13} className="text-slate-400 shrink-0" />
+                            <span>
+                              {new Date(hb.createdAt).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric'
+                              })}
+                            </span>
+                          </div>
+                        )}
+                        {hb.clientPhone && (
+                          <div className="flex items-center gap-1.5 text-slate-600 tabular-nums">
+                            <Phone size={13} className="text-slate-400 shrink-0" />
+                            <span>{hb.clientPhone}</span>
+                          </div>
+                        )}
+                        {hb.priceNote && (
+                          <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                            <CreditCard size={13} className="shrink-0" />
+                            <span>{hb.priceNote}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs border border-slate-200/70">
+                        <span className="font-mono text-slate-600 truncate mr-2 select-all">
+                          {publicUrl}
+                        </span>
+                        <button
+                          onClick={() => handleCopyLink(`happy-birthday/${slugOrId}`)}
+                          className="text-slate-400 hover:text-slate-900 p-1 shrink-0 cursor-pointer"
+                          title="Copy Link"
+                        >
+                          {isCopied ? (
+                            <Check size={14} className="text-emerald-600" />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+                      <button
+                        onClick={() => {
+                          setEditingHappyBirthday(hb);
+                          setIsNewHappyBirthday(false);
+                          setIsHappyBirthdayModalOpen(true);
+                        }}
+                        className="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Edit3 size={14} />
+                        <span>ပြင်ဆင်မည်</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewTarget({
+                            title: hb.clientName || slugOrId,
+                            path: localPreviewUrl,
+                            publicUrl
+                          })
+                        }
+                        className="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        title="CMS ထဲတွင် ကြည့်မည်"
+                      >
+                        <Eye size={14} />
+                        <span>ကြည့်မည်</span>
+                      </button>
+
+                      <button
+                        onClick={() => setHappyBirthdayToDelete(hb)}
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                        title="ဖျက်မည်"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {/* Default Demo Card */}
@@ -2108,6 +2382,31 @@ function SiteList() {
           isDeleting={isDeleting}
           onCancel={() => setChristmasToDelete(null)}
           onConfirm={handleDeleteChristmasConfirm}
+        />
+      )}
+
+      {/* Edit / Create Happy Birthday Modal */}
+      {isHappyBirthdayModalOpen && (
+        <HappyBirthdayCmsModal
+          isOpen={isHappyBirthdayModalOpen}
+          isNew={isNewHappyBirthday}
+          initialData={editingHappyBirthday}
+          onClose={() => {
+            setIsHappyBirthdayModalOpen(false);
+            setEditingHappyBirthday(null);
+          }}
+          onSave={handleSaveHappyBirthday}
+        />
+      )}
+
+      {/* Delete Happy Birthday Confirmation Modal */}
+      {happyBirthdayToDelete && (
+        <DeleteConfirmDialog
+          title="Happy Birthday ပရောဂျက် ဖျက်ရန် သေချာပါသလား?"
+          itemName={happyBirthdayToDelete.clientName || happyBirthdayToDelete.id}
+          isDeleting={isDeleting}
+          onCancel={() => setHappyBirthdayToDelete(null)}
+          onConfirm={handleDeleteHappyBirthdayConfirm}
         />
       )}
 

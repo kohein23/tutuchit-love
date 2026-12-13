@@ -23,6 +23,7 @@ import { RomanticPublicPage } from './romantic/RomanticPublicPage';
 import { DearCrushPublicPage } from './dearcrush/DearCrushPublicPage';
 import { RoAnniversaryPublicPage } from './roanniversary/RoAnniversaryPublicPage';
 import { ChristmasPublicPage } from './christmas/ChristmasPublicPage';
+import { HappyBirthdayPublicPage } from './happybirthday/HappyBirthdayPublicPage';
 
 function PublicApp() {
   const { siteId } = useParams();
@@ -158,6 +159,12 @@ export default function App() {
         {/* Christmas Special Holiday Interactive Routes */}
         <Route path="/christmas" element={<ChristmasPublicPage />} />
         <Route path="/christmas/:siteId" element={<ChristmasPublicPage />} />
+
+        {/* Happy Birthday Interactive Memo Routes */}
+        <Route path="/happy-birthday" element={<HappyBirthdayPublicPage />} />
+        <Route path="/happy-birthday/:siteId" element={<HappyBirthdayPublicPage />} />
+        <Route path="/happybirthday" element={<HappyBirthdayPublicPage />} />
+        <Route path="/happybirthday/:siteId" element={<HappyBirthdayPublicPage />} />
 
         {/* Legacy /v/:siteId/* route support */}
         <Route path="/v/:siteId/*" element={<PublicApp />} />

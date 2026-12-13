@@ -160,7 +160,7 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
               src={target.path}
               title={target.title}
               className="w-full h-full border-0 bg-white"
-              allow="autoplay; encrypted-media; fullscreen"
+              allow="microphone; autoplay; encrypted-media; fullscreen"
             />
           </div>
         </div>

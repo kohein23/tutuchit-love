@@ -576,28 +576,17 @@ export function HappyBirthdayCmsModal({
               {/* Screen 3 */}
               <div className="space-y-3 bg-white border border-gray-200 rounded-2xl p-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                  စာမျက်နှာ (၃) — Birthday Melody (Sticker နှိပ်ရန်)
+                  စာမျက်နှာ (၃) — Birthday Melody
                 </h3>
                 {renderStickerRow('Melody Sticker (Guitar Panda)', 'melodyStickerUrl', HB_DEFAULT_ASSETS.guitarPanda)}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Badge စာသား</label>
-                    <input
-                      type="text"
-                      value={form.melodyBadge}
-                      onChange={(e) => setForm((p) => ({ ...p, melodyBadge: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Sticker နှိပ်ခိုင်းသည့် စာသား</label>
-                    <input
-                      type="text"
-                      value={form.melodyPromptText}
-                      onChange={(e) => setForm((p) => ({ ...p, melodyPromptText: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Badge စာသား</label>
+                  <input
+                    type="text"
+                    value={form.melodyBadge}
+                    onChange={(e) => setForm((p) => ({ ...p, melodyBadge: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">ခေါင်းစဉ်စာသား</label>
@@ -669,15 +658,6 @@ export function HappyBirthdayCmsModal({
                     rows={2}
                     value={form.cakeTitle}
                     onChange={(e) => setForm((p) => ({ ...p, cakeTitle: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">အောက်ခြေ ညွှန်ကြားချက် စာသား</label>
-                  <input
-                    type="text"
-                    value={form.cakeSubtitle}
-                    onChange={(e) => setForm((p) => ({ ...p, cakeSubtitle: e.target.value }))}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
                   />
                 </div>

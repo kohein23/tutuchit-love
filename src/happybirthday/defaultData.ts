@@ -42,7 +42,7 @@ export const DEFAULT_HAPPY_BIRTHDAY_SITE: HappyBirthdaySite = {
   melodyBadge: 'Birthday Melody ♪',
   melodyTitle:
     'ဒီနှစ် မမ မွေးနေ့မှာ အနားမှာတူတူရှိမနေပေးနိုင်သေးပေမဲ့ အတူရှိနေသလို Vibe လေးရအောင် ကျွန်တော် ဖန်တီးပေးထားပါတယ်',
-  melodyPromptText: 'မွေးနေ့သီချင်းလေး နားထောင်ပေးနော် 🎵',
+  melodyPromptText: '',
   melodyStickerUrl: guitarPandaImg,
   melodyButtonText: 'မွေးနေ့ကိတ်လေး ရှိသေးတယ် 🎂',
 
@@ -50,7 +50,7 @@ export const DEFAULT_HAPPY_BIRTHDAY_SITE: HappyBirthdaySite = {
   cakeBadge: 'Make a Wish ❤️',
   cakeTitle:
     'ကဲ ... မွေးနေ့ song လေး နားထောင်ပြီးပြီဆိုတော့ BD cake လေးကို မီးမှုတ်ပေးပါဦး မမရေ',
-  cakeSubtitle: 'စိတ်ထဲကနေ ဆုတောင်းပြီး အောက်က "မီးမှုတ်မယ်" ခလုတ်လေးကို နှိပ်ပါ',
+  cakeSubtitle: '',
   cakeStickerUrl: '',
   cakeBlowButtonText: '🌬️ မီးမှုတ်မယ်',
   cakeRelightButtonText: '🔥 မီးပြန်ညှိမယ်',

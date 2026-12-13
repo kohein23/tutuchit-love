@@ -845,10 +845,6 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                     {activeData.melodyTitle}
                   </h2>
 
-                  <p className="text-xs font-bold text-[#e11d48] flex items-center justify-center gap-1">
-                    <span>{activeData.melodyPromptText}</span>
-                  </p>
-
                   {/* Non-clickable Guitar Sticker Box */}
                   <div className="py-1 flex justify-center pointer-events-none select-none">
                     <div
@@ -918,10 +914,6 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                   <h2 className="text-[17px] sm:text-[19px] font-extrabold text-stone-900 leading-snug px-1">
                     {activeData.cakeTitle}
                   </h2>
-
-                  <p className="text-[11.5px] text-stone-500 leading-relaxed px-3">
-                    {activeData.cakeSubtitle}
-                  </p>
 
                   {/* Interactive 3-Tier Birthday Cake */}
                   <div className="py-1">

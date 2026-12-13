@@ -293,18 +293,6 @@ export const HappyBirthdayPublicPage: React.FC = () => {
     setMusicPlaying(false);
   };
 
-  const toggleMusic = () => {
-    if (musicPlaying) {
-      pauseMusic();
-    } else {
-      if (isMuted) {
-        setIsMuted(false);
-        happyBirthdaySound.setMuted(false);
-      }
-      startMusic();
-    }
-  };
-
   const toggleMute = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
@@ -721,7 +709,7 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                   </h1>
 
                   {/* Pale-yellow taped Polaroid sticker box */}
-                  <div className="flex flex-col items-center">
+                  <div className="flex flex-col items-center pointer-events-none select-none">
                     <div
                       aria-hidden="true"
                       className="w-12 h-3.5 -mb-1.5 relative z-10 rounded-[2px] bg-amber-100/90 border border-amber-200/70 shadow-2xs rotate-[-1deg]"
@@ -788,7 +776,7 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                   </h2>
 
                   {/* Pale-pink taped Polaroid sticker box */}
-                  <div className="flex flex-col items-center">
+                  <div className="flex flex-col items-center pointer-events-none select-none">
                     <div
                       aria-hidden="true"
                       className="w-12 h-3.5 -mb-1.5 relative z-10 rounded-[2px] bg-rose-100/95 border border-rose-200/70 shadow-2xs rotate-[1deg]"
@@ -861,26 +849,21 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                     <span>{activeData.melodyPromptText}</span>
                   </p>
 
-                  {/* Interactive Tappable Guitar Sticker Box */}
-                  <div className="py-1 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        happyBirthdaySound.playSoftClick();
-                        toggleMusic();
-                      }}
-                      className={`relative w-44 h-44 sm:w-48 sm:h-48 rounded-2xl bg-white border-2 transition-all cursor-pointer p-2.5 flex items-center justify-center shadow-[0_10px_28px_rgba(244,63,94,0.12)] active:scale-95 ${
+                  {/* Non-clickable Guitar Sticker Box */}
+                  <div className="py-1 flex justify-center pointer-events-none select-none">
+                    <div
+                      className={`relative w-44 h-44 sm:w-48 sm:h-48 rounded-2xl bg-white border-2 p-2.5 flex items-center justify-center shadow-[0_10px_28px_rgba(244,63,94,0.12)] ${
                         musicPlaying
-                          ? 'border-[#ff2d6b] ring-4 ring-rose-100 scale-[1.03]'
-                          : 'border-rose-200 hover:border-rose-300'
+                          ? 'border-[#ff2d6b] ring-4 ring-rose-100'
+                          : 'border-rose-200'
                       }`}
                     >
                       {musicPlaying && (
                         <motion.div
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: [0.6, 1, 0.6], y: [-2, -8, -2] }}
-                          transition={{ repeat: Infinity, duration: 1.4 }}
-                          className="absolute -top-3 -right-2 px-2 py-0.5 rounded-full bg-[#ff2d6b] text-white text-[10px] font-bold flex items-center gap-1 shadow-md"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: [0.75, 1, 0.75] }}
+                          transition={{ repeat: Infinity, duration: 1.6 }}
+                          className="absolute -top-3 -right-2 z-10 px-2 py-0.5 rounded-full bg-[#ff2d6b] text-white text-[10px] font-bold flex items-center gap-1 shadow-md"
                         >
                           <Music size={10} />
                           <span>Playing ♪</span>
@@ -890,11 +873,9 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                         src={activeData.melodyStickerUrl}
                         fallbackSrc={HB_DEFAULT_ASSETS.guitarPanda}
                         alt="Birthday Melody Sticker"
-                        className={`w-full h-full object-contain ${
-                          musicPlaying ? 'animate-[bounce_2s_ease-in-out_infinite]' : ''
-                        }`}
+                        className="w-full h-full object-contain"
                       />
-                    </button>
+                    </div>
                   </div>
 
                   <div className="pt-2">
@@ -1133,7 +1114,7 @@ export const HappyBirthdayPublicPage: React.FC = () => {
                   </h2>
 
                   {/* Framed Kiss Sticker Box */}
-                  <div className="w-48 h-48 sm:w-52 sm:h-52 mx-auto rounded-2xl bg-rose-50/50 border-2 border-rose-200 shadow-[0_10px_28px_rgba(244,63,94,0.12)] p-2.5 flex items-center justify-center overflow-hidden">
+                  <div className="w-48 h-48 sm:w-52 sm:h-52 mx-auto rounded-2xl bg-rose-50/50 border-2 border-rose-200 shadow-[0_10px_28px_rgba(244,63,94,0.12)] p-2.5 flex items-center justify-center overflow-hidden pointer-events-none select-none">
                     <HappyBirthdayMedia
                       src={activeData.kissStickerUrl}
                       fallbackSrc={HB_DEFAULT_ASSETS.kissBears}

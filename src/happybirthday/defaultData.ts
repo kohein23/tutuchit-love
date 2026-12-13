@@ -42,7 +42,7 @@ export const DEFAULT_HAPPY_BIRTHDAY_SITE: HappyBirthdaySite = {
   melodyBadge: 'Birthday Melody ♪',
   melodyTitle:
     'ဒီနှစ် မမ မွေးနေ့မှာ အနားမှာတူတူရှိမနေပေးနိုင်သေးပေမဲ့ အတူရှိနေသလို Vibe လေးရအောင် ကျွန်တော် ဖန်တီးပေးထားပါတယ်',
-  melodyPromptText: 'အောက်က Sticker လေးကို နှိပ်ကြည့်ပေးနော် 🎵',
+  melodyPromptText: 'မွေးနေ့သီချင်းလေး နားထောင်ပေးနော် 🎵',
   melodyStickerUrl: guitarPandaImg,
   melodyButtonText: 'မွေးနေ့ကိတ်လေး ရှိသေးတယ် 🎂',
 

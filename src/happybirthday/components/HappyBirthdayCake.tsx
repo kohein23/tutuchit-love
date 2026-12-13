@@ -15,7 +15,7 @@ export const HappyBirthdayCake: React.FC<HappyBirthdayCakeProps> = ({
 }) => {
   if (customStickerUrl && customStickerUrl.trim()) {
     return (
-      <div className="relative w-52 h-52 mx-auto flex flex-col items-center justify-center select-none">
+      <div className="relative w-52 h-52 mx-auto flex flex-col items-center justify-center pointer-events-none select-none">
         {/* Interactive candle flame indicator when custom sticker is used */}
         <div className="relative flex flex-col items-center">
           <AnimatePresence>
@@ -57,7 +57,7 @@ export const HappyBirthdayCake: React.FC<HappyBirthdayCakeProps> = ({
   }
 
   return (
-    <div className="relative w-[240px] sm:w-[265px] mx-auto pt-4 pb-2 flex flex-col items-center select-none">
+    <div className="relative w-[240px] sm:w-[265px] mx-auto pt-4 pb-2 flex flex-col items-center pointer-events-none select-none">
       {/* Warm Candle Halo Glow */}
       <AnimatePresence>
         {lit && (

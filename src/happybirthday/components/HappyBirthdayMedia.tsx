@@ -84,7 +84,7 @@ export const HappyBirthdayMedia: React.FC<HappyBirthdayMediaProps> = ({
       <div
         role="img"
         aria-label={alt}
-        className="w-full h-full flex items-center justify-center text-center"
+        className="w-full h-full flex items-center justify-center text-center pointer-events-none select-none"
       >
         <span className={emojiClassName}>{emojiText}</span>
       </div>
@@ -100,10 +100,14 @@ export const HappyBirthdayMedia: React.FC<HappyBirthdayMediaProps> = ({
         loop
         muted
         playsInline
+        disablePictureInPicture
+        draggable={false}
+        onContextMenu={(e) => e.preventDefault()}
         onError={() => {
           if (activeSrc !== fallbackSrc) setDidError(true);
         }}
-        className={className}
+        style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+        className={`${className} pointer-events-none select-none`}
       />
     );
   }
@@ -114,10 +118,13 @@ export const HappyBirthdayMedia: React.FC<HappyBirthdayMediaProps> = ({
       src={activeSrc}
       alt={alt}
       referrerPolicy="no-referrer"
+      draggable={false}
+      onContextMenu={(e) => e.preventDefault()}
       onError={() => {
         if (activeSrc !== fallbackSrc) setDidError(true);
       }}
-      className={`${className}${shouldBlend ? ' mix-blend-multiply' : ''}`}
+      style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+      className={`${className} pointer-events-none select-none${shouldBlend ? ' mix-blend-multiply' : ''}`}
     />
   );
 };

@@ -1,7 +1,29 @@
 {
   "buildCommand": "vite build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive, nosnippet"
+        }
+      ]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/((?!robots\\.txt|_vercel/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TelegramBot|facebookexternalhit|Facebot|meta-externalagent|WhatsApp|Discordbot|Twitterbot|Viber|Slackbot|LinkedInBot|Pinterest|SkypeUriPreview|Zalo).*"
+        }
+      ],
+      "destination": "/robots.txt"
+    },
     {
       "source": "/((?!_vercel/).*)",
       "destination": "/index.html"

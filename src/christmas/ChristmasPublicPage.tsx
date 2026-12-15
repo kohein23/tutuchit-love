@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import {
   Sparkles,
@@ -9,8 +9,7 @@ import {
   Snowflake,
   Heart,
   ChevronDown,
-  ChevronUp,
-  Settings
+  ChevronUp
 } from 'lucide-react';
 import { ChristmasSite } from './types';
 import { subscribeChristmasSite } from './christmasFirebase';
@@ -394,7 +393,7 @@ export const ChristmasPublicPage: React.FC = () => {
 
 
             {/* Scroll back to top button */}
-            <div className="pt-2 flex items-center justify-center gap-3">
+            <div className="pt-2 flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -403,14 +402,6 @@ export const ChristmasPublicPage: React.FC = () => {
                 <ChevronUp size={15} />
                 <span>အပေါ်သို့ပြန်သွားမည် ⌃</span>
               </button>
-
-              <Link
-                to="/cms"
-                className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-amber-200 text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-95 shadow-md"
-              >
-                <Settings size={13} />
-                <span>CMS ပြင်မည်</span>
-              </Link>
             </div>
           </footer>
         </main>

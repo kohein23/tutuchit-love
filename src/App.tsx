@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useParams, Navigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Gift } from 'lucide-react';
@@ -128,6 +128,12 @@ function PublicAppInner() {
 }
 
 export default function App() {
+  useEffect(() => {
+    if (!document.title) {
+      document.title = 'TuTuChit-Anniversary';
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

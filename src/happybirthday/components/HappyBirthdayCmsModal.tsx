@@ -265,10 +265,10 @@ export function HappyBirthdayCmsModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-      <div className="bg-white rounded-3xl w-full max-w-3xl max-h-[92dvh] flex flex-col shadow-2xl border border-rose-100 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-none sm:rounded-3xl w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col shadow-2xl border-0 sm:border sm:border-rose-100 overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-100 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#ff2d6b] to-rose-400 text-white flex items-center justify-center shadow-sm shrink-0">
               <Cake size={18} />
@@ -285,21 +285,22 @@ export function HappyBirthdayCmsModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full hover:bg-white/80 text-gray-500 hover:text-gray-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            aria-label="ပိတ်မည်"
+            className="w-10 h-10 rounded-full hover:bg-white/80 text-gray-500 hover:text-gray-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
-            <X size={18} />
+            <X size={19} />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 py-2.5 bg-white border-b border-gray-100 overflow-x-auto shrink-0">
+        <div className="px-3 sm:px-4 py-2 bg-white border-b border-gray-100 overflow-x-auto no-scrollbar shrink-0">
           <div className="inline-flex gap-1.5 min-w-max">
             {tabs.map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 min-h-[40px] rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   tab === t.key
                     ? 'bg-[#e11d48] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200/80'
@@ -946,11 +947,11 @@ export function HappyBirthdayCmsModal({
         </form>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2.5 shrink-0">
+        <div className="px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-100 bg-gray-50 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200/70 transition-colors cursor-pointer"
+            className="px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-white border border-gray-200 sm:border-transparent sm:bg-transparent hover:bg-gray-200/70 transition-colors cursor-pointer flex items-center justify-center"
           >
             ပိတ်မည်
           </button>
@@ -958,7 +959,7 @@ export function HappyBirthdayCmsModal({
             type="button"
             onClick={handleSubmit}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff2d6b] to-[#e11d48] hover:brightness-105 text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-5 min-h-[44px] rounded-xl bg-gradient-to-r from-[#ff2d6b] to-[#e11d48] hover:brightness-105 text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-60 cursor-pointer"
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
             <span>{saving ? 'သိမ်းဆည်းနေသည်...' : 'သိမ်းဆည်းမည်'}</span>

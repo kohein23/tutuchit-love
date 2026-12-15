@@ -210,46 +210,48 @@ export const KyuuCmsModal: React.FC<KyuuCmsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
-      <div className="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl border border-rose-100 flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-white w-full max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] rounded-none sm:rounded-3xl shadow-2xl border-0 sm:border sm:border-rose-100 flex flex-col overflow-hidden">
         {/* Top Modal Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-100 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-bold text-gray-900 truncate">
               {isNew ? '🥺 Kyuu Website အသစ် ဖန်တီးမည်' : `ပြင်ဆင်မည် — ${formData.clientName || currentSlug}`}
             </h2>
-            <p className="text-xs text-rose-700 font-mono mt-0.5 truncate max-w-md">
+            <p className="text-[11px] sm:text-xs text-rose-700 font-mono mt-0.5 truncate max-w-md">
               {publicUrl}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-white text-gray-500 hover:text-gray-900 shadow-xs border border-gray-200"
+            aria-label="ပိတ်မည်"
+            className="w-10 h-10 rounded-full bg-white text-gray-500 hover:text-gray-900 shadow-xs border border-gray-200 flex items-center justify-center shrink-0 cursor-pointer"
           >
-            <X size={18} />
+            <X size={19} />
           </button>
         </div>
 
         {/* Scrollable 9 Tabs */}
-        <div className="relative flex items-center border-b border-gray-200 bg-gray-50/70 px-2">
+        <div className="relative flex items-center border-b border-gray-200 bg-gray-50/70 px-1.5 sm:px-2 shrink-0">
           <button
             type="button"
             onClick={() => scrollTabs('left')}
-            className="p-1.5 text-gray-500 hover:text-gray-800 shrink-0"
+            aria-label="ဘယ်ဘက်သို့ရွှေ့မည်"
+            className="hidden sm:flex p-1.5 text-gray-500 hover:text-gray-800 shrink-0 cursor-pointer"
           >
             <ChevronLeft size={16} />
           </button>
           <div
             ref={tabBarRef}
-            className="flex items-center gap-1.5 overflow-x-auto py-2 px-1 no-scrollbar"
+            className="flex items-center gap-1.5 overflow-x-auto py-2 px-1 no-scrollbar flex-1"
           >
             {TABS.map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setActiveTab(t.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                className={`px-3.5 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   activeTab === t.key
                     ? 'bg-[#881337] text-white shadow-xs'
                     : 'bg-white text-gray-600 hover:bg-rose-50 border border-gray-200'
@@ -1229,21 +1231,21 @@ export const KyuuCmsModal: React.FC<KyuuCmsModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-100 bg-gray-50 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setFormData({ ...defaultKyuuProject, id: formData.id, slug: formData.slug })}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[40px] rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors cursor-pointer"
           >
             <RotateCcw size={14} />
             <span>မူလစာသား ပြန်ထားမည်</span>
           </button>
 
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
+              className="px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-white border border-gray-200 sm:border-transparent sm:bg-transparent hover:bg-gray-200 transition-colors cursor-pointer flex items-center justify-center"
             >
               ပိတ်မည်
             </button>
@@ -1251,7 +1253,7 @@ export const KyuuCmsModal: React.FC<KyuuCmsModalProps> = ({
               type="button"
               onClick={handleSubmit}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#881337] hover:bg-[#700f2b] text-white text-xs font-bold shadow-md disabled:opacity-60 transition-all"
+              className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#881337] hover:bg-[#700f2b] text-white text-xs sm:text-sm font-bold shadow-md disabled:opacity-60 transition-all cursor-pointer"
             >
               {saving ? (
                 <Loader2 size={14} className="animate-spin" />

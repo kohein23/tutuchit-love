@@ -331,50 +331,55 @@ export function CmsSiteModal({
   const localPreviewLink = `${baseOrigin}/${siteSlug}`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-pink-100 my-auto text-gray-800">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-5 overflow-hidden">
+      <div className="bg-white rounded-none sm:rounded-[2rem] shadow-2xl w-full max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col overflow-hidden border-0 sm:border sm:border-pink-100 text-gray-800">
         
         {/* Header */}
-        <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-pink-50/50 via-white to-rose-50/30">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <span className="text-[#881337]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-5 border-b border-gray-100 flex items-center justify-between gap-2 bg-gradient-to-r from-pink-50/50 via-white to-rose-50/30 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2 truncate">
+              <span className="text-[#881337] truncate">
                 {isNew ? 'စုံတွဲအသစ် ဖန်တီးခြင်း' : 'စုံတွဲအချက်အလက် ပြင်ဆင်ခြင်း'}
               </span>
             </h2>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
               ဖော်ပြပါ စာသားများနှင့် ဓာတ်ပုံများကို ပြောင်းလဲ၍ သိမ်းဆည်းနိုင်ပါသည်
             </p>
           </div>
           <button 
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100 transition-colors"
+            aria-label="ပိတ်မည်"
+            className="text-gray-400 hover:text-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
           >
             <X size={22} />
           </button>
         </div>
 
         {/* Tab Scroll Bar */}
-        <div className="relative border-b border-gray-100 bg-gray-50/80 px-2 flex items-center">
+        <div className="relative border-b border-gray-100 bg-gray-50/80 px-1.5 sm:px-2 flex items-center shrink-0">
           <button 
+            type="button"
             onClick={() => scrollTabs('left')}
-            className="p-1 text-gray-400 hover:text-gray-700 rounded-full hover:bg-white transition-colors"
+            aria-label="ဘယ်ဘက်သို့ရွှေ့မည်"
+            className="hidden sm:flex p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-white transition-colors shrink-0"
           >
             <ChevronLeft size={18} />
           </button>
 
           <div 
             ref={tabContainerRef}
-            className="flex items-center gap-2 overflow-x-auto py-2.5 px-1 scrollbar-none no-scrollbar flex-1 whitespace-nowrap"
+            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-2 px-1.5 scrollbar-none no-scrollbar flex-1 whitespace-nowrap"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {tabs.map((tab, idx) => {
               const isActive = activeTab === idx;
               return (
                 <button
+                  type="button"
                   key={idx}
                   onClick={() => setActiveTab(idx)}
-                  className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`px-3.5 sm:px-4 min-h-[40px] text-xs sm:text-sm font-medium rounded-full transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive 
                       ? 'bg-[#881337] text-white shadow-md shadow-rose-900/20 font-semibold' 
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200/70'
@@ -387,15 +392,17 @@ export function CmsSiteModal({
           </div>
 
           <button 
+            type="button"
             onClick={() => scrollTabs('right')}
-            className="p-1 text-gray-400 hover:text-gray-700 rounded-full hover:bg-white transition-colors"
+            aria-label="ညာဘက်သို့ရွှေ့မည်"
+            className="hidden sm:flex p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-white transition-colors shrink-0"
           >
             <ChevronRight size={18} />
           </button>
         </div>
 
         {/* Form Body Container */}
-        <div className="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6">
+        <div className="p-4 sm:p-6 md:p-8 overflow-y-auto flex-1 space-y-5 sm:space-y-6">
           
           {/* TAB 0: အခြေခံ အချက်အလက် */}
           {activeTab === 0 && (
@@ -425,7 +432,7 @@ export function CmsSiteModal({
                     Public Link အတွက် Slug (URL) <span className="text-rose-600">*</span>
                   </label>
                   <div className="flex items-center rounded-xl border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-rose-400 focus-within:border-rose-400">
-                    <span className="bg-gray-100 text-gray-500 text-xs sm:text-sm px-3 py-2.5 border-r border-gray-300 font-mono select-none">
+                    <span className="bg-gray-100 text-gray-500 text-xs sm:text-sm px-2.5 sm:px-3 py-2.5 border-r border-gray-300 font-mono select-none max-w-[44%] truncate">
                       {baseHost}/
                     </span>
                     <input
@@ -433,14 +440,14 @@ export function CmsSiteModal({
                       value={formData.slug || ''}
                       onChange={(e) => handleSlugChange(e.target.value)}
                       placeholder="couple-slug"
-                      className="flex-1 px-3 py-2.5 text-sm font-mono outline-none"
+                      className="flex-1 min-w-0 px-3 py-2.5 text-sm font-mono outline-none"
                     />
                   </div>
-                  <div className="flex items-center justify-between text-xs text-rose-700 mt-1.5">
+                  <div className="flex items-center justify-between text-xs text-rose-700 mt-1.5 gap-2">
                     <span className="truncate">
                       ဖောက်သည် Link: {publicLink}
                     </span>
-                    <div className="flex items-center gap-2 ml-2 flex-shrink-0">
+                    <div className="flex items-center gap-2.5 flex-shrink-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -448,7 +455,7 @@ export function CmsSiteModal({
                           setCopiedLink(true);
                           setTimeout(() => setCopiedLink(false), 2000);
                         }}
-                        className="flex items-center gap-1 text-gray-600 hover:text-gray-900 font-medium"
+                        className="flex items-center gap-1 text-gray-600 hover:text-gray-900 font-medium py-1"
                       >
                         <Copy size={12} /> {copiedLink ? 'ကူးပြီး' : 'Copy'}
                       </button>
@@ -456,14 +463,7 @@ export function CmsSiteModal({
                         href={localPreviewLink}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={(e) => {
-                          const win = window.open(localPreviewLink, '_blank');
-                          if (!win) {
-                            window.location.href = localPreviewLink;
-                          }
-                          e.preventDefault();
-                        }}
-                        className="flex items-center gap-1 text-rose-700 hover:text-rose-900 font-medium"
+                        className="flex items-center gap-1 text-rose-700 hover:text-rose-900 font-medium py-1"
                       >
                         <ExternalLink size={12} /> စမ်းကြည့်မည်
                       </a>
@@ -2354,21 +2354,21 @@ export function CmsSiteModal({
         </div>
 
         {/* Modal Footer / Action Bar */}
-        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-100 bg-gray-50 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 px-3 py-2 rounded-xl hover:bg-gray-200 transition-colors"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 px-3 min-h-[40px] rounded-xl hover:bg-gray-200 transition-colors cursor-pointer"
           >
             <RotateCcw size={15} />
             <span>မူလစာသားများ ပြန်ဖြည့်မည်</span>
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-800 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
+              className="px-4 sm:px-5 min-h-[44px] text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-800 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors shadow-sm cursor-pointer"
             >
               မလုပ်တော့ပါ
             </button>
@@ -2377,7 +2377,7 @@ export function CmsSiteModal({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#881337] hover:bg-[#700f2b] rounded-xl shadow-md shadow-rose-900/20 flex items-center gap-2 transition-all disabled:opacity-50"
+              className="px-4 sm:px-6 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#881337] hover:bg-[#700f2b] rounded-xl shadow-md shadow-rose-900/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
             >
               {saving ? (
                 <>
@@ -2391,7 +2391,7 @@ export function CmsSiteModal({
                 </>
               ) : (
                 <>
-                  <span>Firestore သို့ သိမ်းဆည်းမည်</span>
+                  <span>သိမ်းဆည်းမည်</span>
                 </>
               )}
             </button>

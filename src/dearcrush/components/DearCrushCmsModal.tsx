@@ -113,19 +113,19 @@ export function DearCrushCmsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-      <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] flex flex-col shadow-2xl border border-rose-100 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-none sm:rounded-3xl w-full max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col shadow-2xl border-0 sm:border sm:border-rose-100 overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#ff1f6d] to-rose-400 text-white flex items-center justify-center shadow-sm">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-100 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#ff1f6d] to-rose-400 text-white flex items-center justify-center shadow-sm shrink-0">
               <Heart size={18} fill="currentColor" />
             </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-gray-900">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 truncate">
                 {isNew ? '💘 Dear Crush Website အသစ် ဖန်တီးမည်' : '💘 Dear Crush Website ပြင်ဆင်မည်'}
               </h2>
-              <p className="text-[11px] text-rose-600 font-mono">
+              <p className="text-[11px] text-rose-600 font-mono truncate">
                 /dearcrush/{form.slug || form.id || 'your-slug'}
               </p>
             </div>
@@ -133,14 +133,15 @@ export function DearCrushCmsModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full hover:bg-white/80 text-gray-500 hover:text-gray-800 flex items-center justify-center transition-colors"
+            aria-label="ပိတ်မည်"
+            className="w-10 h-10 rounded-full hover:bg-white/80 text-gray-500 hover:text-gray-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           >
-            <X size={18} />
+            <X size={19} />
           </button>
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        <form id="dearcrush-cms-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6">
           {formError && (
             <div className="px-4 py-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
               {formError}
@@ -596,24 +597,26 @@ export function DearCrushCmsModal({
             </div>
           </div>
 
-          {/* Sticky Action Footer */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
-            >
-              မသိမ်းတော့ပါ
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#ff1f6d] to-rose-600 hover:opacity-95 shadow-md disabled:opacity-60 transition-all cursor-pointer"
-            >
-              {saving ? 'သိမ်းဆည်းနေသည်...' : 'သိမ်းဆည်းမည် ❤️'}
-            </button>
-          </div>
         </form>
+
+        {/* Pinned Action Footer */}
+        <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-100 bg-gray-50 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 sm:px-5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-white border border-gray-200 sm:border-transparent sm:bg-transparent hover:bg-gray-200/70 transition-colors cursor-pointer flex items-center justify-center"
+          >
+            မသိမ်းတော့ပါ
+          </button>
+          <button
+            type="submit"
+            form="dearcrush-cms-form"
+            disabled={saving}
+            className="px-5 sm:px-6 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#ff1f6d] to-rose-600 hover:opacity-95 shadow-md disabled:opacity-60 transition-all cursor-pointer flex items-center justify-center"
+          >
+            {saving ? 'သိမ်းဆည်းနေသည်...' : 'သိမ်းဆည်းမည် ❤️'}
+          </button>
+        </div>
       </div>
 
       {/* Universal Any-Format Photo / Sticker / Emoji Picker */}

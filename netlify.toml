@@ -2,6 +2,11 @@
   command = "vite build"
   publish = "dist"
 
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

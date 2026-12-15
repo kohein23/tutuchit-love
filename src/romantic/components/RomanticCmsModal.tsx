@@ -207,35 +207,36 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-white rounded-3xl shadow-2xl border border-rose-100 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-5">
+      <div className="bg-white rounded-none sm:rounded-3xl shadow-2xl border-0 sm:border sm:border-rose-100 w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92dvh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-xl font-bold text-gray-900 truncate">
               {isNew ? '💝 Romantic Website အသစ် ဖန်တီးမည်' : '💝 Romantic Website ပြင်ဆင်မည်'}
             </h2>
-            <p className="text-xs text-rose-700 mt-0.5 font-mono">
+            <p className="text-[11px] sm:text-xs text-rose-700 mt-0.5 font-mono truncate">
               /romantic/{normalizeRomanticSiteId(form.slug || form.id || 'slug')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-white text-gray-500 hover:text-gray-800 transition-colors"
+            aria-label="ပိတ်မည်"
+            className="w-10 h-10 rounded-full hover:bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Tab Bar */}
-        <div className="px-4 py-2.5 border-b border-gray-100 flex items-center gap-1.5 overflow-x-auto bg-gray-50/70">
+        <div className="px-3 sm:px-4 py-2 border-b border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-gray-50/70 shrink-0">
           {tabs.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setActiveTab(t.key)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all ${
+              className={`px-3.5 min-h-[40px] rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeTab === t.key
                   ? 'bg-[#881337] text-white shadow-xs'
                   : 'bg-white text-gray-600 hover:bg-rose-50 hover:text-rose-800 border border-gray-200'
@@ -248,7 +249,7 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <form id="romantic-cms-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {error && (
             <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
               {error}
@@ -973,25 +974,27 @@ export const RomanticCmsModal: React.FC<RomanticCmsModalProps> = ({
             </div>
           )}
 
-          {/* Footer Save Bar */}
-          <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3 sticky bottom-0 bg-white">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
-            >
-              ပိတ်မည်
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#881337] hover:bg-[#700f2b] shadow-md flex items-center gap-2 disabled:opacity-60"
-            >
-              <Save size={16} />
-              <span>{saving ? 'သိမ်းနေသည်...' : 'သိမ်းဆည်းမည်'}</span>
-            </button>
-          </div>
         </form>
+
+        {/* Pinned Footer Save Bar */}
+        <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-100 bg-gray-50 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 sm:px-5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-white border border-gray-200 sm:border-transparent sm:bg-transparent hover:bg-gray-200/70 transition-colors cursor-pointer flex items-center justify-center"
+          >
+            ပိတ်မည်
+          </button>
+          <button
+            type="submit"
+            form="romantic-cms-form"
+            disabled={saving}
+            className="px-5 sm:px-6 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold text-white bg-[#881337] hover:bg-[#700f2b] shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+          >
+            <Save size={16} />
+            <span>{saving ? 'သိမ်းနေသည်...' : 'သိမ်းဆည်းမည်'}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

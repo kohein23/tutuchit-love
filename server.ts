@@ -1,12 +1,26 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
+import http from "http";
 import { createServer as createViteServer } from "vite";
 import https from "https";
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
   const PORT = 3000;
+
+  const PREVIEW_BOT_UA_RE =
+    /(TelegramBot|facebookexternalhit|Facebot|meta-externalagent|WhatsApp|Discordbot|Twitterbot|Viber|Slackbot|LinkedInBot|Pinterest|SkypeUriPreview|Zalo)/i;
+
+  app.use((req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+    const ua = req.get("user-agent") || "";
+    if (PREVIEW_BOT_UA_RE.test(ua) && !req.path.startsWith("/api/")) {
+      return res.status(403).type("text/plain").send("Forbidden");
+    }
+    next();
+  });
 
   // JSON & URL-encoded parser for uploads
   app.use(express.json({ limit: "50mb" }));
@@ -79,8 +93,38 @@ async function startServer() {
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
+    const disableHmr = process.env.DISABLE_HMR === "true";
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : { server: httpServer },
+        ...(disableHmr ? { ws: false } : {}),
+      },
+      plugins: disableHmr
+        ? [
+            {
+              name: "disable-hmr-client-ws",
+              enforce: "post",
+              transform(code, id) {
+                if (id.includes("vite/dist/client/client.mjs")) {
+                  return code
+                    .replace(
+                      "transport.connect(createHMRHandler(handleMessage));",
+                      "/* HMR disabled: skip Vite WebSocket connection */"
+                    )
+                    .replace(
+                      'throw new Error("send was called before connect");',
+                      "return;"
+                    )
+                    .replace(
+                      'throw new Error("invoke was called before connect");',
+                      "return;"
+                    );
+                }
+              },
+            },
+          ]
+        : [],
       appType: "spa",
     });
     app.use(vite.middlewares);
@@ -92,7 +136,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }

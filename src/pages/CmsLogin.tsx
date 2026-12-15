@@ -3,6 +3,8 @@ import { signInWithEmailAndPassword, onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useNavigate, Link } from 'react-router-dom';
 import { Heart, Lock, Mail, Eye, EyeOff, ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
+import { PWAInstallButton } from '../components/cms/PWAInstallButton';
+import { OfflineIndicator } from '../components/cms/OfflineIndicator';
 
 export default function CmsLogin() {
   const [email, setEmail] = useState('');
@@ -58,7 +60,7 @@ export default function CmsLogin() {
 
   return (
     <div
-      className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden"
+      className="cms-root min-h-[100dvh] bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] relative overflow-x-hidden"
       style={{ fontFamily: "'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif" }}
     >
       {/* Subtle studio ambient backdrop */}
@@ -116,7 +118,7 @@ export default function CmsLogin() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9f1239]/20 focus:border-[#9f1239] transition-all"
+                  className="block w-full pl-10 pr-3.5 py-3 sm:py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9f1239]/20 focus:border-[#9f1239] transition-all"
                   placeholder="Enter admin email"
                   required
                 />
@@ -135,16 +137,17 @@ export default function CmsLogin() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-10 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9f1239]/20 focus:border-[#9f1239] transition-all"
+                  className="block w-full pl-10 pr-12 py-3 sm:py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-base sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9f1239]/20 focus:border-[#9f1239] transition-all"
                   placeholder="••••••••"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 focus:outline-none cursor-pointer"
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
@@ -152,7 +155,7 @@ export default function CmsLogin() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 bg-[#9f1239] hover:bg-[#881337] text-white font-semibold rounded-xl py-3 px-4 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99] shadow-xs"
+              className="w-full min-h-[46px] mt-2 bg-[#9f1239] hover:bg-[#881337] text-white font-semibold rounded-xl py-3 px-4 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99] shadow-xs"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -166,17 +169,20 @@ export default function CmsLogin() {
           </form>
         </div>
 
-        {/* Clean footer link */}
-        <div className="text-center mt-5">
+        {/* PWA Install & Demo Footer Links */}
+        <div className="mt-4 space-y-2.5 text-center">
+          <PWAInstallButton variant="card" />
           <Link
             to="/demo"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-[#9f1239] transition-colors py-2 px-3"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] text-xs font-medium text-slate-600 hover:text-[#9f1239] transition-colors py-2 px-3"
           >
             <span>စုံတွဲ Demo ဝက်ဘ်ဆိုက်အား ကြည့်ရှုမည်</span>
             <ExternalLink size={12} />
           </Link>
         </div>
       </div>
+
+      <OfflineIndicator />
     </div>
   );
 }

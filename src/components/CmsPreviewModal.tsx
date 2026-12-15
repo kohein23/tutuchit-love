@@ -49,15 +49,15 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6"
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 lg:p-6"
       onClick={onClose}
     >
       <div
-        className="bg-slate-100 rounded-2xl border border-slate-200 shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden"
+        className="bg-slate-100 rounded-none sm:rounded-2xl border-0 sm:border border-slate-200 shadow-2xl w-full max-w-6xl h-[100dvh] sm:h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Studio Toolbar */}
-        <div className="bg-white border-b border-slate-200 px-3 sm:px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div className="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
           <div className="min-w-0 flex-1">
             <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
               {target.title}
@@ -100,7 +100,7 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white transition-colors cursor-pointer"
               title="ပြန်လည်စတင်မည်"
             >
               <RotateCw size={15} />
@@ -109,7 +109,7 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
             <button
               type="button"
               onClick={handleCopy}
-              className="p-2 sm:px-3 sm:py-2 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              className="min-w-[40px] min-h-[40px] px-2.5 sm:px-3 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               title="Link ကူးယူမည်"
             >
               {copied ? (
@@ -129,7 +129,7 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
               href={target.path}
               target="_blank"
               rel="noreferrer"
-              className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white transition-colors"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white transition-colors"
               title="Tab အသစ်ဖြင့် ဖွင့်မည်"
             >
               <ExternalLink size={15} />
@@ -138,7 +138,7 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 bg-white transition-colors cursor-pointer"
               title="ပိတ်မည်"
             >
               <X size={16} />
@@ -147,12 +147,12 @@ export function CmsPreviewModal({ target, onClose }: CmsPreviewModalProps) {
         </div>
 
         {/* Live Iframe Preview Stage */}
-        <div className="flex-1 min-h-0 flex items-center justify-center p-2 sm:p-5 overflow-hidden bg-slate-200/60">
+        <div className="flex-1 min-h-0 flex items-center justify-center p-0 sm:p-5 overflow-hidden bg-slate-200/60">
           <div
-            className={`h-full bg-white overflow-hidden transition-all duration-300 shadow-xl border border-slate-300/80 ${
+            className={`h-full bg-white overflow-hidden transition-all duration-300 shadow-none sm:shadow-xl border-0 sm:border border-slate-300/80 ${
               viewport === 'mobile'
-                ? 'w-full max-w-[400px] rounded-[28px] ring-4 ring-slate-900/5'
-                : 'w-full rounded-xl'
+                ? 'w-full sm:max-w-[400px] rounded-none sm:rounded-[28px] sm:ring-4 sm:ring-slate-900/5'
+                : 'w-full rounded-none sm:rounded-xl'
             }`}
           >
             <iframe

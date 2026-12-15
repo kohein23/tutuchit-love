@@ -115,34 +115,35 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl border border-rose-100 overflow-hidden"
+        className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border border-rose-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50 to-pink-50 shrink-0">
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">
               ✨ {title}
             </h3>
-            <p className="text-[11px] text-rose-600">
-              ပုံ, Sticker (PNG/GIF/WebP/SVG/WebM/MP4) နှင့် Emoji စိတ်ကြိုက်ရွေးနိုင်သည်
+            <p className="text-[11px] text-rose-600 truncate">
+              ပုံ, Sticker (PNG/GIF/WebP/SVG/WebM/MP4) နှင့် Emoji ရွေးနိုင်သည်
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center shrink-0 cursor-pointer"
+            aria-label="ပိတ်မည်"
+            className="w-10 h-10 rounded-full hover:bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center shrink-0 cursor-pointer"
           >
-            <X size={17} />
+            <X size={18} />
           </button>
         </div>
 
         {/* Mode Tabs */}
-        <div className="px-4 pt-3 pb-2 bg-white border-b border-gray-100 shrink-0">
+        <div className="px-3 sm:px-4 pt-2.5 pb-2 bg-white border-b border-gray-100 shrink-0">
           <div className="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-2xl">
             <button
               type="button"
@@ -150,7 +151,7 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
                 setTab('file');
                 setErrorMsg('');
               }}
-              className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[40px] px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 tab === 'file' ? 'bg-white text-[#e11d48] shadow-xs' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -163,12 +164,12 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
                 setTab('emoji');
                 setErrorMsg('');
               }}
-              className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[40px] px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 tab === 'emoji' ? 'bg-white text-[#e11d48] shadow-xs' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               <Smile size={14} />
-              <span>Emoji / Sticker</span>
+              <span>Emoji</span>
             </button>
             <button
               type="button"
@@ -176,7 +177,7 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
                 setTab('url');
                 setErrorMsg('');
               }}
-              className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`min-h-[40px] px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 tab === 'url' ? 'bg-white text-[#e11d48] shadow-xs' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -304,7 +305,7 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
                 </div>
               </div>
 
-              <div className="grid grid-cols-8 gap-1.5">
+              <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
                 {EMOJI_PRESETS.map((em) => (
                   <button
                     key={em}
@@ -368,14 +369,14 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-gray-100 bg-gray-50/70 flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-100 bg-gray-50/70 flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={() => {
               onSelect(defaultValue);
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200/70 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 min-h-[42px] rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200/70 transition-colors cursor-pointer"
           >
             <RotateCcw size={13} />
             <span>မူလပုံ ပြန်ထားမည်</span>
@@ -383,7 +384,7 @@ export const HappyBirthdayStickerPicker: React.FC<HappyBirthdayStickerPickerProp
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200/70 transition-colors cursor-pointer"
+            className="px-4 min-h-[42px] rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200/70 transition-colors cursor-pointer"
           >
             ပိတ်မည်
           </button>

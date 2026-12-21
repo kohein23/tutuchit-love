@@ -27,11 +27,13 @@ import {
   Cake,
   AlertTriangle,
   X,
-  KeyRound
+  KeyRound,
+  QrCode
 } from 'lucide-react';
 import { CmsPreviewModal, PreviewTarget } from '../components/CmsPreviewModal';
 import { PWAInstallButton } from '../components/cms/PWAInstallButton';
 import { OfflineIndicator } from '../components/cms/OfflineIndicator';
+import { QrCodeStudio, QrSavedLinkItem } from '../components/cms/QrCodeStudio';
 import CmsEditSite from './CmsEditSite';
 import { MediaAvatar } from '../components/MediaAvatar';
 import { CoupleProject } from '../kyuu/types';
@@ -88,7 +90,15 @@ import {
 import { HappyBirthdayCmsModal } from '../happybirthday/components/HappyBirthdayCmsModal';
 import { HappyBirthdayMedia } from '../happybirthday/components/HappyBirthdayMedia';
 
-type CmsMode = 'anniversary' | 'kyuu' | 'romantic' | 'dearcrush' | 'roanniversary' | 'christmas' | 'happybirthday';
+type CmsMode =
+  | 'anniversary'
+  | 'kyuu'
+  | 'romantic'
+  | 'dearcrush'
+  | 'roanniversary'
+  | 'christmas'
+  | 'happybirthday'
+  | 'qrcode';
 
 function DeleteConfirmDialog({
   title,
@@ -153,6 +163,7 @@ function SiteList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
+  const [qrInitialUrl, setQrInitialUrl] = useState<string>('');
 
   // Happy Birthday Modal & Delete state
   const [isHappyBirthdayModalOpen, setIsHappyBirthdayModalOpen] = useState(false);
@@ -502,6 +513,12 @@ function SiteList() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const handleOpenQrForUrl = (url: string) => {
+    setQrInitialUrl(url);
+    setCmsMode('qrcode');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   // Filtered lists
   const query = searchQuery.toLowerCase().trim();
 
@@ -699,7 +716,54 @@ function SiteList() {
       ? filteredRoAnni.length
       : cmsMode === 'christmas'
       ? filteredChristmasSites.length
-      : filteredHappyBirthdaySites.length;
+      : cmsMode === 'happybirthday'
+      ? filteredHappyBirthdaySites.length
+      : 0;
+
+  const savedQrLinks: QrSavedLinkItem[] = [
+    ...sites.map((site) => ({
+      id: `anni-${site.id}`,
+      label: site.clientName || `${site.home?.boyName || ''} & ${site.home?.girlName || ''}` || site.id,
+      category: 'Anniversary',
+      url: `${baseOrigin}/${site.slug || site.id}`
+    })),
+    ...kyuuProjects.map((kp) => ({
+      id: `kyuu-${kp.id}`,
+      label: kp.clientName || kp.slug || kp.id,
+      category: 'Kyuu',
+      url: `${baseOrigin}/kyuu/${kp.slug || kp.id}`
+    })),
+    ...romanticSites.map((rs) => ({
+      id: `rom-${rs.id}`,
+      label: rs.clientName || `${rs.settings?.boyfriendName || ''} & ${rs.settings?.girlfriendName || ''}` || rs.id,
+      category: 'Romantic',
+      url: `${baseOrigin}/romantic/${rs.slug || rs.id}`
+    })),
+    ...dearCrushSites.map((dc) => ({
+      id: `dc-${dc.id}`,
+      label: dc.clientName || dc.slug || dc.id,
+      category: 'Dear Crush',
+      url: `${baseOrigin}/dearcrush/${dc.slug || dc.id}`
+    })),
+    ...roAnniversarySites.map((ra) => ({
+      id: `ro-${ra.id}`,
+      label: ra.clientName || ra.slug || ra.id,
+      category: 'Ro-Anniversary',
+      url: `${baseOrigin}/ro-anniversary/${ra.slug || ra.id}`
+    })),
+    ...christmasSites.map((cs) => ({
+      id: `xmas-${cs.id}`,
+      label: cs.clientName || `${cs.settings?.boyfriendName || ''} & ${cs.settings?.girlfriendName || ''}` || cs.id,
+      category: 'Christmas',
+      url: `${baseOrigin}/christmas/${cs.slug || cs.id}`
+    })),
+    ...happyBirthdaySites.map((hb) => ({
+      id: `hb-${hb.id}`,
+      label: hb.clientName || hb.introTitle || hb.slug || hb.id,
+      category: 'Happy Birthday',
+      url: `${baseOrigin}/happy-birthday/${hb.slug || hb.id}`
+    }))
+  ];
 
   return (
     <div className="max-w-[1380px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
@@ -739,6 +803,28 @@ function SiteList() {
                 </button>
               );
             })}
+
+            <div className="pt-2 mt-2 border-t border-slate-100">
+              <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 tracking-wide">
+                Tools
+              </div>
+              <button
+                type="button"
+                onClick={() => setCmsMode('qrcode')}
+                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  cmsMode === 'qrcode'
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <span className={cmsMode === 'qrcode' ? 'text-rose-300' : 'text-slate-400'}>
+                    <QrCode size={16} />
+                  </span>
+                  <span className="truncate">QR Code Studio</span>
+                </span>
+              </button>
+            </div>
           </div>
 
           {/* Quiet Summary Strip */}
@@ -782,72 +868,108 @@ function SiteList() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setCmsMode('qrcode')}
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-[0.98] ${
+                cmsMode === 'qrcode'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              <span className={cmsMode === 'qrcode' ? 'text-rose-300' : 'text-slate-400'}>
+                <QrCode size={16} />
+              </span>
+              <span>QR Code</span>
+            </button>
           </div>
         </div>
 
         {/* MAIN WORKSPACE CONTENT */}
         <div className="flex-1 min-w-0 w-full space-y-5 sm:space-y-6">
           {/* Workspace Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-200/90">
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-medium">
-                <span>{activeTemplate.name}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono text-slate-600">{activeTemplate.routePattern}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{activeTemplate.count} projects</span>
-              </div>
-              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-                {activeTemplate.title}
-              </h1>
-              {activeTemplate.subtitle && (
+          {cmsMode === 'qrcode' ? (
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-200/90">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-medium">
+                  <span>Tools</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-slate-600">/qr</span>
+                </div>
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  QR Code Studio
+                </h1>
                 <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                  {activeTemplate.subtitle}
+                  Link တစ်ခုထည့်ပြီး Theme နှင့် အရောင်အမျိုးမျိုးပြောင်းကာ QR Code ထုတ်ယူနိုင်ပါသည်။
                 </p>
-              )}
+              </div>
             </div>
+          ) : (
+            <>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-200/90">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-medium">
+                    <span>{activeTemplate.name}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono text-slate-600">{activeTemplate.routePattern}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">{activeTemplate.count} projects</span>
+                  </div>
+                  <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    {activeTemplate.title}
+                  </h1>
+                  {activeTemplate.subtitle && (
+                    <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                      {activeTemplate.subtitle}
+                    </p>
+                  )}
+                </div>
 
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 ${activeTemplate.accentBg} ${activeTemplate.accentHover} text-white font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer`}
-            >
-              <Plus size={16} />
-              <span>{activeTemplate.createLabel}</span>
-            </button>
-          </div>
-
-          {/* Search & Count Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative flex-1">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="စုံတွဲအမည် (သို့) ဖုန်းနံပါတ် (သို့) Slug ဖြင့် ရှာဖွေပါ..."
-                className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 outline-none text-base sm:text-sm text-slate-800 placeholder-slate-400 transition-all"
-              />
-              {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                  onClick={handleOpenCreate}
+                  className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 ${activeTemplate.accentBg} ${activeTemplate.accentHover} text-white font-semibold rounded-xl shadow-xs transition-all active:scale-[0.98] text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer`}
                 >
-                  <X size={15} />
+                  <Plus size={16} />
+                  <span>{activeTemplate.createLabel}</span>
                 </button>
-              )}
-            </div>
-            {searchQuery && (
-              <div className="text-xs text-slate-500 font-medium whitespace-nowrap tabular-nums px-1">
-                တွေ့ရှိမှု {activeFilteredCount} ခု
               </div>
-            )}
-          </div>
 
-          {/* Projects Grid */}
-          {loading ? (
+              {/* Search & Count Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="relative flex-1">
+                  <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="စုံတွဲအမည် (သို့) ဖုန်းနံပါတ် (သို့) Slug ဖြင့် ရှာဖွေပါ..."
+                    className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 outline-none text-base sm:text-sm text-slate-800 placeholder-slate-400 transition-all"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <X size={15} />
+                    </button>
+                  )}
+                </div>
+                {searchQuery && (
+                  <div className="text-xs text-slate-500 font-medium whitespace-nowrap tabular-nums px-1">
+                    တွေ့ရှိမှု {activeFilteredCount} ခု
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Projects Grid or QR Code Studio */}
+          {cmsMode === 'qrcode' ? (
+            <QrCodeStudio initialUrl={qrInitialUrl} savedLinks={savedQrLinks} />
+          ) : loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {[1, 2, 3].map((n) => (
                 <div
@@ -1000,21 +1122,31 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(publicUrl);
-                            setCopiedId(copyKey);
-                            setTimeout(() => setCopiedId(null), 2000);
-                          }}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {copiedId === copyKey ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(publicUrl);
+                              setCopiedId(copyKey);
+                              setTimeout(() => setCopiedId(null), 2000);
+                            }}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {copiedId === copyKey ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1195,21 +1327,31 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(publicUrl);
-                            setCopiedId(copyKey);
-                            setTimeout(() => setCopiedId(null), 2000);
-                          }}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {copiedId === copyKey ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(publicUrl);
+                              setCopiedId(copyKey);
+                              setTimeout(() => setCopiedId(null), 2000);
+                            }}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {copiedId === copyKey ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1389,21 +1531,31 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(publicUrl);
-                            setCopiedId(copyKey);
-                            setTimeout(() => setCopiedId(null), 2000);
-                          }}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {copiedId === copyKey ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(publicUrl);
+                              setCopiedId(copyKey);
+                              setTimeout(() => setCopiedId(null), 2000);
+                            }}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {copiedId === copyKey ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1581,21 +1733,31 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(publicUrl);
-                            setCopiedId(copyKey);
-                            setTimeout(() => setCopiedId(null), 2000);
-                          }}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {copiedId === copyKey ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(publicUrl);
+                              setCopiedId(copyKey);
+                              setTimeout(() => setCopiedId(null), 2000);
+                            }}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {copiedId === copyKey ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1773,17 +1935,27 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => handleCopyLink(`christmas/${slugOrId}`)}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {isCopied ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleCopyLink(`christmas/${slugOrId}`)}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {isCopied ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1968,17 +2140,27 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => handleCopyLink(`happy-birthday/${slugOrId}`)}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {isCopied ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleCopyLink(`happy-birthday/${slugOrId}`)}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {isCopied ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -2171,17 +2353,27 @@ function SiteList() {
                         <span className="font-mono text-slate-600 truncate mr-2 select-all">
                           {publicUrl}
                         </span>
-                        <button
-                          onClick={() => handleCopyLink(slugOrId)}
-                          className="text-slate-400 hover:text-slate-900 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
-                          title="Copy Link"
-                        >
-                          {isCopied ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrForUrl(publicUrl)}
+                            className="text-slate-400 hover:text-[#9f1239] min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-rose-50 cursor-pointer"
+                            title="QR Code ထုတ်မည်"
+                          >
+                            <QrCode size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleCopyLink(slugOrId)}
+                            className="text-slate-400 hover:text-slate-900 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-slate-100 cursor-pointer"
+                            title="Copy Link"
+                          >
+                            {isCopied ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -2226,7 +2418,7 @@ function SiteList() {
           )}
 
           {/* Empty Search State */}
-          {!loading && searchQuery.trim() !== '' && activeFilteredCount === 0 && (
+          {cmsMode !== 'qrcode' && !loading && searchQuery.trim() !== '' && activeFilteredCount === 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
               <p className="text-sm font-semibold text-slate-800">
                 "{searchQuery}" နှင့် ကိုက်ညီသော ပရောဂျက် မတွေ့ပါ
@@ -2415,14 +2607,16 @@ function SiteList() {
       )}
 
       {/* Mobile Quick Create Thumb Button */}
-      <button
-        type="button"
-        onClick={handleOpenCreate}
-        aria-label={activeTemplate.createLabel}
-        className={`fixed bottom-5 right-4 z-30 sm:hidden w-13 h-13 rounded-2xl ${activeTemplate.accentBg} ${activeTemplate.accentHover} text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer`}
-      >
-        <Plus size={22} />
-      </button>
+      {cmsMode !== 'qrcode' && (
+        <button
+          type="button"
+          onClick={handleOpenCreate}
+          aria-label={activeTemplate.createLabel}
+          className={`fixed bottom-5 right-4 z-30 sm:hidden w-13 h-13 rounded-2xl ${activeTemplate.accentBg} ${activeTemplate.accentHover} text-white shadow-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer`}
+        >
+          <Plus size={22} />
+        </button>
+      )}
 
       {/* In-CMS Live Template Preview Modal */}
       <CmsPreviewModal

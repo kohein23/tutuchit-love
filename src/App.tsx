@@ -24,6 +24,7 @@ import { DearCrushPublicPage } from './dearcrush/DearCrushPublicPage';
 import { RoAnniversaryPublicPage } from './roanniversary/RoAnniversaryPublicPage';
 import { ChristmasPublicPage } from './christmas/ChristmasPublicPage';
 import { HappyBirthdayPublicPage } from './happybirthday/HappyBirthdayPublicPage';
+import { QrCodeStudio } from './components/cms/QrCodeStudio';
 
 function PublicApp() {
   const { siteId } = useParams();
@@ -171,6 +172,9 @@ export default function App() {
         <Route path="/happy-birthday/:siteId" element={<HappyBirthdayPublicPage />} />
         <Route path="/happybirthday" element={<HappyBirthdayPublicPage />} />
         <Route path="/happybirthday/:siteId" element={<HappyBirthdayPublicPage />} />
+
+        {/* Standalone QR Code Generator Studio */}
+        <Route path="/qr" element={<QrCodeStudio standalone />} />
 
         {/* Legacy /v/:siteId/* route support */}
         <Route path="/v/:siteId/*" element={<PublicApp />} />

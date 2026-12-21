@@ -15,7 +15,8 @@ import {
   ChevronDown,
   ExternalLink,
   ArrowLeft,
-  Image as ImageIcon
+  Image as ImageIcon,
+  AlertTriangle
 } from 'lucide-react';
 
 export interface QrSavedLinkItem {
@@ -223,13 +224,42 @@ function getSafeFilename(rawUrl: string): string {
   }
 }
 
+const LIVE_PUBLIC_ORIGIN = 'https://www.tutuchit.online';
+
+function isDevPreviewUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
+    return parsed.hostname.startsWith('ais-dev-');
+  } catch {
+    return rawUrl.includes('ais-dev-');
+  }
+}
+
+function toPublicQrUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+    if (parsed.hostname.startsWith('ais-dev-')) {
+      return `${LIVE_PUBLIC_ORIGIN}${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+    return trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
 export function QrCodeStudio({ initialUrl, savedLinks = [], standalone = false }: QrCodeStudioProps) {
   const defaultOrigin =
     typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : 'https://www.tutuchit.online';
+      ? window.location.hostname.startsWith('ais-dev-')
+        ? LIVE_PUBLIC_ORIGIN
+        : window.location.origin
+      : LIVE_PUBLIC_ORIGIN;
 
-  const [urlInput, setUrlInput] = useState<string>(initialUrl || `${defaultOrigin}/demo`);
+  const [urlInput, setUrlInput] = useState<string>(() =>
+    initialUrl && initialUrl.trim() ? toPublicQrUrl(initialUrl) : `${defaultOrigin}/demo`
+  );
   const [selectedThemeId, setSelectedThemeId] = useState<string>('rose');
 
   const [fgColor, setFgColor] = useState<string>(QR_THEMES[1].fgColor);
@@ -254,7 +284,7 @@ export function QrCodeStudio({ initialUrl, savedLinks = [], standalone = false }
 
   useEffect(() => {
     if (initialUrl && initialUrl.trim()) {
-      setUrlInput(initialUrl.trim());
+      setUrlInput(toPublicQrUrl(initialUrl));
     }
   }, [initialUrl]);
 
@@ -785,6 +815,24 @@ export function QrCodeStudio({ initialUrl, savedLinks = [], standalone = false }
                 )}
               </div>
 
+              {isDevPreviewUrl(urlInput) && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-2">
+                  <div className="flex items-start gap-2 leading-relaxed">
+                    <AlertTriangle size={15} className="text-amber-600 shrink-0 mt-0.5" />
+                    <span>
+                      ဤ Link သည် Private Preview (<span className="font-mono">ais-dev-...</span>) ဖြစ်နေသောကြောင့် အခြားဖုန်းဖြင့် Scan ဖတ်လျှင် Loading တွင် ရပ်နေပါမည်။
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setUrlInput((prev) => toPublicQrUrl(prev))}
+                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs transition-colors cursor-pointer"
+                  >
+                    www.tutuchit.online သို့ ပြောင်းမည်
+                  </button>
+                </div>
+              )}
+
               {savedLinks.length > 0 && (
                 <div className="pt-1">
                   <label className="block text-xs font-medium text-slate-500 mb-1.5">
@@ -796,13 +844,13 @@ export function QrCodeStudio({ initialUrl, savedLinks = [], standalone = false }
                       onChange={(e) => {
                         const val = e.target.value;
                         setSelectedSavedUrl(val);
-                        if (val) setUrlInput(val);
+                        if (val) setUrlInput(toPublicQrUrl(val));
                       }}
                       className="w-full min-h-[44px] appearance-none pl-3.5 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-base sm:text-sm text-slate-700 font-medium focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 outline-none cursor-pointer"
                     >
                       <option value="">-- ဖန်တီးထားသော Link တစ်ခု ရွေးချယ်ပါ ({savedLinks.length}) --</option>
                       {savedLinks.map((item) => (
-                        <option key={item.id} value={item.url}>
+                        <option key={item.id} value={toPublicQrUrl(item.url)}>
                           [{item.category}] {item.label}
                         </option>
                       ))}

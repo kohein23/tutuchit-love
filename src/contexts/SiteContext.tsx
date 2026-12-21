@@ -238,44 +238,91 @@ const SiteContext = createContext<SiteContextType>({
 
 export const useSiteData = () => useContext(SiteContext);
 
+function withTimeout<T>(promise: Promise<T>, ms = 3500): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error('Firestore request timeout'));
+    }, ms);
+    promise
+      .then((val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 export function SiteProvider({ children, siteId }: { children: ReactNode, siteId?: string }) {
   const [siteData, setSiteData] = useState<SiteData>(defaultSiteData);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+
     async function loadData() {
       if (!siteId) {
-        setSiteData(defaultSiteData);
-        setLoading(false);
+        if (active) {
+          setSiteData(defaultSiteData);
+          setLoading(false);
+        }
         return;
       }
-      try {
-        const rawId = siteId.trim();
-        let decodedId = rawId;
-        try {
-          decodedId = decodeURIComponent(rawId);
-        } catch {
-          // ignore
-        }
 
+      const rawId = siteId.trim();
+      let decodedId = rawId;
+      try {
+        decodedId = decodeURIComponent(rawId);
+      } catch {
+        // ignore
+      }
+
+      // Show cached or demo data immediately so UI never blocks indefinitely on slow mobile networks
+      let hasCache = false;
+      try {
+        const cached =
+          localStorage.getItem('cached_site_' + rawId) ||
+          localStorage.getItem('cached_site_' + decodedId);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (active) {
+            setSiteData(mergeWithDefaults(parsed));
+            setLoading(false);
+          }
+          hasCache = true;
+        } else if (rawId === 'demo' || rawId === 'default') {
+          if (active) {
+            setSiteData(defaultSiteData);
+            setLoading(false);
+          }
+          hasCache = true;
+        }
+      } catch {}
+
+      try {
         // 1. Try direct doc ID
-        let docSnap = await getDoc(doc(db, 'sites', rawId));
+        let docSnap = await withTimeout(getDoc(doc(db, 'sites', rawId)), 3500);
         if (!docSnap.exists() && decodedId !== rawId) {
-          docSnap = await getDoc(doc(db, 'sites', decodedId));
+          docSnap = await withTimeout(getDoc(doc(db, 'sites', decodedId)), 3500);
         }
         if (!docSnap.exists()) {
-          docSnap = await getDoc(doc(db, 'sites', rawId.toLowerCase()));
+          docSnap = await withTimeout(getDoc(doc(db, 'sites', rawId.toLowerCase())), 3500);
         }
 
         if (docSnap.exists()) {
           const merged = mergeWithDefaults({ id: docSnap.id, ...docSnap.data() });
-          setSiteData(merged);
+          if (active) {
+            setSiteData(merged);
+            setError(null);
+            setLoading(false);
+          }
           try {
             localStorage.setItem('cached_site_' + docSnap.id, JSON.stringify(merged));
             if (merged.slug) localStorage.setItem('cached_site_' + merged.slug, JSON.stringify(merged));
           } catch {}
-          setLoading(false);
           return;
         }
 
@@ -287,16 +334,19 @@ export function SiteProvider({ children, siteId }: { children: ReactNode, siteId
             where('slug', 'in', searchTerms),
             limit(1)
           );
-          const slugSnap = await getDocs(slugQuery);
+          const slugSnap = await withTimeout(getDocs(slugQuery), 3500);
           if (!slugSnap.empty) {
             const first = slugSnap.docs[0];
             const merged = mergeWithDefaults({ id: first.id, ...first.data() });
-            setSiteData(merged);
+            if (active) {
+              setSiteData(merged);
+              setError(null);
+              setLoading(false);
+            }
             try {
               localStorage.setItem('cached_site_' + first.id, JSON.stringify(merged));
               if (merged.slug) localStorage.setItem('cached_site_' + merged.slug, JSON.stringify(merged));
             } catch {}
-            setLoading(false);
             return;
           }
         } catch (slugErr) {
@@ -310,12 +360,15 @@ export function SiteProvider({ children, siteId }: { children: ReactNode, siteId
             where('clientName', '==', decodedId),
             limit(1)
           );
-          const nameSnap = await getDocs(nameQuery);
+          const nameSnap = await withTimeout(getDocs(nameQuery), 3500);
           if (!nameSnap.empty) {
             const first = nameSnap.docs[0];
             const merged = mergeWithDefaults({ id: first.id, ...first.data() });
-            setSiteData(merged);
-            setLoading(false);
+            if (active) {
+              setSiteData(merged);
+              setError(null);
+              setLoading(false);
+            }
             return;
           }
         } catch (nameErr) {
@@ -324,7 +377,7 @@ export function SiteProvider({ children, siteId }: { children: ReactNode, siteId
 
         // 4. Fallback: Scan all sites collection for fuzzy match
         try {
-          const allSnap = await getDocs(collection(db, 'sites'));
+          const allSnap = await withTimeout(getDocs(collection(db, 'sites')), 3500);
           const cleanSearch = rawId.toLowerCase().replace(/[^a-z0-9]/g, '');
           const matchedDoc = allSnap.docs.find(d => {
             const data = d.data();
@@ -338,58 +391,46 @@ export function SiteProvider({ children, siteId }: { children: ReactNode, siteId
 
           if (matchedDoc) {
             const merged = mergeWithDefaults({ id: matchedDoc.id, ...matchedDoc.data() });
-            setSiteData(merged);
+            if (active) {
+              setSiteData(merged);
+              setError(null);
+              setLoading(false);
+            }
             try {
               localStorage.setItem('cached_site_' + matchedDoc.id, JSON.stringify(merged));
               if (merged.slug) localStorage.setItem('cached_site_' + merged.slug, JSON.stringify(merged));
             } catch {}
-            setLoading(false);
             return;
           }
         } catch (scanErr) {
           console.warn('Collection scan fallback error:', scanErr);
         }
 
-        // 5. Try local cache
-        try {
-          const cached = localStorage.getItem('cached_site_' + rawId) || 
-                         localStorage.getItem('cached_site_' + decodedId);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            setSiteData(mergeWithDefaults(parsed));
-            setLoading(false);
-            return;
+        if (active && !hasCache) {
+          if (rawId === 'demo' || rawId === 'default') {
+            setSiteData(defaultSiteData);
+          } else {
+            setError('Site not found');
           }
-        } catch {}
-
-        if (rawId === 'demo' || rawId === 'default') {
-          setSiteData(defaultSiteData);
-        } else {
-          setError('Site not found');
         }
       } catch (err: any) {
         console.error('Error fetching site data:', err);
-        // Try local cache on error
-        try {
-          const cached = localStorage.getItem('cached_site_' + siteId);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            setSiteData(mergeWithDefaults(parsed));
-            setLoading(false);
-            return;
+        if (active && !hasCache) {
+          if (rawId === 'demo' || rawId === 'default') {
+            setSiteData(defaultSiteData);
+          } else {
+            setError(err.message || 'Error fetching site data');
           }
-        } catch {}
-
-        if (siteId === 'demo' || siteId === 'default') {
-          setSiteData(defaultSiteData);
-        } else {
-          setError(err.message || 'Error fetching site data');
         }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadData();
+
+    return () => {
+      active = false;
+    };
   }, [siteId]);
 
   return (

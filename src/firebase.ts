@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyACVpeHtLF9jSRk0OJzMYPaqDVOUydcUaU",
@@ -12,8 +12,16 @@ const firebaseConfig = {
   measurementId: "G-QE9YX2W60M"
 };
 
-// Firebase App & Services (Auth & Firestore only - no Firebase Storage needed)
+// Firebase App & Services (Auth & Firestore with mobile-friendly long-polling auto-detection)
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
 
+let dbInstance: Firestore;
+try {
+  dbInstance = initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true,
+  });
+} catch {
+  dbInstance = getFirestore(app);
+}
+export const db = dbInstance;

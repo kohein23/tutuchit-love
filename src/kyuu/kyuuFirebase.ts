@@ -118,6 +118,23 @@ function getSlugVariants(siteId: string): string[] {
   return Array.from(new Set(list.filter(Boolean)));
 }
 
+function withKyuuTimeout<T>(promise: Promise<T>, ms = 3500): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error('Kyuu Firestore request timeout'));
+    }, ms);
+    promise
+      .then((val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 async function findProjectInStore(
   store: Firestore,
   collectionName: string,
@@ -127,7 +144,7 @@ async function findProjectInStore(
   for (const variant of variants) {
     try {
       const q = query(collection(store, collectionName), where('slug', '==', variant));
-      const snap = await getDocs(q);
+      const snap = await withKyuuTimeout(getDocs(q), 3500);
       const validDoc = snap.docs.find((d) => {
         const data = d.data();
         return !data.isMedia && !d.id.startsWith('media_');
@@ -143,7 +160,7 @@ async function findProjectInStore(
   // 2. Fallback: direct getDoc by document ID
   for (const variant of variants) {
     try {
-      const directSnap = await getDoc(doc(store, collectionName, variant));
+      const directSnap = await withKyuuTimeout(getDoc(doc(store, collectionName, variant)), 3500);
       if (directSnap.exists()) {
         const data = directSnap.data();
         if (!data.isMedia && !directSnap.id.startsWith('media_')) {

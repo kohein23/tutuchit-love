@@ -2,13 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, Volume2, VolumeX, Check, Sparkles, Wand2, Heart } from 'lucide-react';
-import { CoupleProject } from './types';
+import { CoupleProject, KyuuPunchSoundId } from './types';
 import { KYUU_DEFAULT_ASSETS } from './defaultAssets';
 import { defaultKyuuProject } from './defaultData';
 import { resolveKyuuProject } from './kyuuFirebase';
 import { SmartMedia } from './components/SmartMedia';
 import { KyuuMusicPlayer } from './components/KyuuMusicPlayer';
 import {
+  PUNCH_SOUND_OPTIONS,
   preloadPunchSounds,
   playPunchSound,
   playHarpChime,
@@ -126,6 +127,7 @@ export const KyuuPublicPage: React.FC = () => {
   const [hitCount, setHitCount] = useState(0);
   const [isPunchJelly, setIsPunchJelly] = useState(false);
   const [isMuted, setIsMuted] = useState(() => getKyuuSfxMuted());
+  const [selectedPunchSound, setSelectedPunchSound] = useState<KyuuPunchSoundId>('khwat');
   const [ouches, setOuches] = useState<FloatingOuch[]>([]);
   const ouchCounterRef = useRef(0);
 
@@ -158,6 +160,7 @@ export const KyuuPublicPage: React.FC = () => {
           setProject(null);
         } else {
           setProject(res);
+          setSelectedPunchSound(res.hitReset?.punchSound || 'khwat');
           if (res.shareMeta?.title) {
             document.title = res.shareMeta.title;
           }
@@ -242,7 +245,7 @@ export const KyuuPublicPage: React.FC = () => {
     setHitCount(nextCount);
     setIsPunchJelly(false);
     window.requestAnimationFrame(() => setIsPunchJelly(true));
-    playPunchSound(nextCount);
+    playPunchSound(nextCount, selectedPunchSound);
 
     const phrases = activeData.hitReset.ouchPhrases?.length
       ? activeData.hitReset.ouchPhrases
@@ -659,6 +662,43 @@ export const KyuuPublicPage: React.FC = () => {
                     >
                       <span>💥 × {hitCount}</span>
                     </motion.div>
+                  </div>
+
+                  {/* Punch Sound Effect Selector (6 presets) */}
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11px] font-semibold text-stone-500">
+                      ထိုးမည့်အသံ ရွေးချယ်ရန် (နှိပ်ပြီး နားထောင်နိုင်ပါတယ်)
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      {PUNCH_SOUND_OPTIONS.map((opt) => {
+                        const isSelected = selectedPunchSound === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedPunchSound(opt.id);
+                              if (isMuted) {
+                                setIsMuted(false);
+                                setKyuuSfxMuted(false);
+                              }
+                              setIsPunchJelly(false);
+                              window.requestAnimationFrame(() => setIsPunchJelly(true));
+                              playPunchSound(1, opt.id);
+                            }}
+                            title={opt.description}
+                            className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all inline-flex items-center gap-1 cursor-pointer active:scale-95 ${
+                              isSelected
+                                ? 'bg-gradient-to-r from-[#ff477e] to-[#e11d48] text-white shadow-sm ring-2 ring-rose-200'
+                                : 'bg-white text-stone-600 border border-rose-200/80 hover:border-rose-300 hover:bg-rose-50'
+                            }`}
+                          >
+                            <span>{opt.emoji}</span>
+                            <span>{opt.shortLabel}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {activeData.hitReset.footnote && (

@@ -25,6 +25,7 @@ import { RoAnniversaryPublicPage } from './roanniversary/RoAnniversaryPublicPage
 import { ChristmasPublicPage } from './christmas/ChristmasPublicPage';
 import { HappyBirthdayPublicPage } from './happybirthday/HappyBirthdayPublicPage';
 import { QrCodeStudio } from './components/cms/QrCodeStudio';
+import { UrlToTextStudio } from './components/cms/UrlToTextStudio';
 
 function PublicApp() {
   const { siteId } = useParams();
@@ -175,6 +176,9 @@ export default function App() {
 
         {/* Standalone QR Code Generator Studio */}
         <Route path="/qr" element={<QrCodeStudio standalone />} />
+
+        {/* Standalone URL to Text Converter */}
+        <Route path="/url-to-text" element={<UrlToTextStudio standalone />} />
 
         {/* Legacy /v/:siteId/* route support */}
         <Route path="/v/:siteId/*" element={<PublicApp />} />

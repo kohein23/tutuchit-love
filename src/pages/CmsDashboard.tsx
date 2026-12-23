@@ -28,12 +28,14 @@ import {
   AlertTriangle,
   X,
   KeyRound,
-  QrCode
+  QrCode,
+  Type
 } from 'lucide-react';
 import { CmsPreviewModal, PreviewTarget } from '../components/CmsPreviewModal';
 import { PWAInstallButton } from '../components/cms/PWAInstallButton';
 import { OfflineIndicator } from '../components/cms/OfflineIndicator';
 import { QrCodeStudio, QrSavedLinkItem } from '../components/cms/QrCodeStudio';
+import { UrlToTextStudio } from '../components/cms/UrlToTextStudio';
 import CmsEditSite from './CmsEditSite';
 import { MediaAvatar } from '../components/MediaAvatar';
 import { CoupleProject } from '../kyuu/types';
@@ -98,7 +100,8 @@ type CmsMode =
   | 'roanniversary'
   | 'christmas'
   | 'happybirthday'
-  | 'qrcode';
+  | 'qrcode'
+  | 'urltotext';
 
 function DeleteConfirmDialog({
   title,
@@ -804,7 +807,7 @@ function SiteList() {
               );
             })}
 
-            <div className="pt-2 mt-2 border-t border-slate-100">
+            <div className="pt-2 mt-2 border-t border-slate-100 space-y-1">
               <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 tracking-wide">
                 Tools
               </div>
@@ -822,6 +825,22 @@ function SiteList() {
                     <QrCode size={16} />
                   </span>
                   <span className="truncate">QR Code Studio</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCmsMode('urltotext')}
+                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  cmsMode === 'urltotext'
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <span className={cmsMode === 'urltotext' ? 'text-rose-300' : 'text-slate-400'}>
+                    <Type size={16} />
+                  </span>
+                  <span className="truncate">URL to Text</span>
                 </span>
               </button>
             </div>
@@ -882,6 +901,20 @@ function SiteList() {
               </span>
               <span>QR Code</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setCmsMode('urltotext')}
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-[0.98] ${
+                cmsMode === 'urltotext'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              <span className={cmsMode === 'urltotext' ? 'text-rose-300' : 'text-slate-400'}>
+                <Type size={16} />
+              </span>
+              <span>URL to Text</span>
+            </button>
           </div>
         </div>
 
@@ -901,6 +934,22 @@ function SiteList() {
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
                   Link တစ်ခုထည့်ပြီး Theme နှင့် အရောင်အမျိုးမျိုးပြောင်းကာ QR Code ထုတ်ယူနိုင်ပါသည်။
+                </p>
+              </div>
+            </div>
+          ) : cmsMode === 'urltotext' ? (
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-slate-200/90">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-medium">
+                  <span>Tools</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-slate-600">/url-to-text</span>
+                </div>
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  URL to Text Converter
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                  Link ကို သာမန်စာသားတစ်ခု (ဥပမာ - Tutuchit) အဖြစ်ပြောင်းပြီး နှိပ်လိုက်လျှင် Link ထဲဝင်သွားအောင် ဖန်တီးနိုင်ပါသည်။
                 </p>
               </div>
             </div>
@@ -966,9 +1015,15 @@ function SiteList() {
             </>
           )}
 
-          {/* Projects Grid or QR Code Studio */}
+          {/* Projects Grid or Tools */}
           {cmsMode === 'qrcode' ? (
             <QrCodeStudio initialUrl={qrInitialUrl} savedLinks={savedQrLinks} />
+          ) : cmsMode === 'urltotext' ? (
+            <UrlToTextStudio
+              initialUrl={qrInitialUrl}
+              savedLinks={savedQrLinks}
+              onSendToQr={handleOpenQrForUrl}
+            />
           ) : loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {[1, 2, 3].map((n) => (
@@ -2418,7 +2473,7 @@ function SiteList() {
           )}
 
           {/* Empty Search State */}
-          {cmsMode !== 'qrcode' && !loading && searchQuery.trim() !== '' && activeFilteredCount === 0 && (
+          {cmsMode !== 'qrcode' && cmsMode !== 'urltotext' && !loading && searchQuery.trim() !== '' && activeFilteredCount === 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
               <p className="text-sm font-semibold text-slate-800">
                 "{searchQuery}" နှင့် ကိုက်ညီသော ပရောဂျက် မတွေ့ပါ
@@ -2607,7 +2662,7 @@ function SiteList() {
       )}
 
       {/* Mobile Quick Create Thumb Button */}
-      {cmsMode !== 'qrcode' && (
+      {cmsMode !== 'qrcode' && cmsMode !== 'urltotext' && (
         <button
           type="button"
           onClick={handleOpenCreate}

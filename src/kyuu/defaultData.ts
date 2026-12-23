@@ -66,6 +66,7 @@ export const defaultKyuuProject: CoupleProject = {
     title: 'ဒီမှာ... စိတ်ရှိလက်ရှိ ထိုးလိုက်ပါ',
     description: 'စိတ်ကျေနပ်တဲ့အထိ ကြိုက်သလောက် နှိပ်ထိုးနိုင်ပါတယ်',
     targetImageUrl: '',
+    punchSound: 'khwat',
     ouchPhrases: DEFAULT_OUCH_PHRASES,
     footnote: 'ဒေါသတွေကို အကုန်ဖွင့်ထုတ်ပစ်လိုက်ပါ... ဒီထိုးချက်တွေအားလုံးကို ကိုယ်ခံယူဖို့ ထိုက်တန်ပါတယ်။',
     buttonText: 'စိတ်ပေါ့သွားပါပြီ ✨'

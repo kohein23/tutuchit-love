@@ -1,12 +1,13 @@
 import React, { useState, useRef } from 'react';
 import {
   X, Upload, Plus, Trash2, Check, Copy, ExternalLink,
-  Music, Loader2, RotateCcw, ChevronLeft, ChevronRight
+  Music, Loader2, RotateCcw, ChevronLeft, ChevronRight, Volume2
 } from 'lucide-react';
 import { CoupleProject } from '../types';
 import { defaultKyuuProject } from '../defaultData';
 import { KYUU_DEFAULT_ASSETS } from '../defaultAssets';
 import { cleanKyuuSlug, storeKyuuMediaReference } from '../kyuuFirebase';
+import { PUNCH_SOUND_OPTIONS, playPunchSound } from '../soundFx';
 import { SmartMedia } from './SmartMedia';
 import { compressAndReadFileAsDataUrl } from '../../utils/cmsHelpers';
 import { uploadAudioFile } from '../../utils/audioUpload';
@@ -779,6 +780,42 @@ export const KyuuCmsModal: React.FC<KyuuCmsModalProps> = ({
                       className="hidden"
                     />
                   </label>
+                </div>
+              </div>
+
+              {/* Default Punch Sound Picker */}
+              <div className="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200/80 space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-900">
+                  <Volume2 size={14} className="text-rose-600" />
+                  <span>လက်သီးထိုးသံ (Default Punch Sound) — နှိပ်ပြီး အသံနားထောင်နိုင်သည်</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {PUNCH_SOUND_OPTIONS.map((opt) => {
+                    const currentSound = formData.hitReset.punchSound || 'khwat';
+                    const isSelected = currentSound === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            hitReset: { ...prev.hitReset, punchSound: opt.id }
+                          }));
+                          playPunchSound(1, opt.id);
+                        }}
+                        title={opt.description}
+                        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                            : 'bg-white text-gray-700 border-gray-200 hover:bg-rose-50 hover:border-rose-300'
+                        }`}
+                      >
+                        <span className="text-base leading-none shrink-0">{opt.emoji}</span>
+                        <span className="truncate">{opt.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

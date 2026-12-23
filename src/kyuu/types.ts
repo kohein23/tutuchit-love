@@ -23,11 +23,14 @@ export interface KyuuMessedUpSection {
   mediaUrl: string;
 }
 
+export type KyuuPunchSoundId = 'realPunch' | 'khwat' | 'slap' | 'cartoon' | 'pillow' | 'arcade';
+
 export interface KyuuHitResetSection {
   subtitle: string;
   title: string;
   description: string;
   targetImageUrl?: string;
+  punchSound?: KyuuPunchSoundId;
   ouchPhrases: string[];
   footnote?: string;
   buttonText: string;
